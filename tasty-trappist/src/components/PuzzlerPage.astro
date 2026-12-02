@@ -2,7 +2,7 @@
 // Shared frame for the Puzzler app pages: heading, section links and prose.
 import MainLayout from "../layouts/MainLayout.astro";
 import TechnicalDivider from "./TechnicalDivider.astro";
-import { puzzler, puzzlerPages } from "../data/puzzler";
+import { puzzler } from "../data/puzzler";
 
 export interface Props {
     title: string;
@@ -24,7 +24,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
             {intro && <p class="header-description">{intro}</p>}
             <nav class="puzzler-links" aria-label="Puzzler">
                 {
-                    puzzlerPages.map((page) => (
+                    puzzler.pages.map((page) => (
                         <a href={page.href} aria-current={currentPath === page.href ? "page" : undefined}>
                             {page.label}
                         </a>
@@ -84,6 +84,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "");
         font-size: var(--text-sm);
         font-weight: var(--font-bold);
         letter-spacing: var(--tracking-wide);
+        text-transform: uppercase;
         text-decoration: none;
         color: var(--text-primary);
         padding: var(--space-1) var(--space-2);

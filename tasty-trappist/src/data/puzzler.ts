@@ -2,6 +2,13 @@
 // against the app record, so keep them in step with App Store Connect.
 export const puzzler = {
     name: "Puzzler",
+    href: "/puzzler",
+    pages: [
+        { href: "/puzzler", label: "About" },
+        { href: "/puzzler/privacy", label: "Privacy" },
+        { href: "/puzzler/terms", label: "Terms" },
+        { href: "/puzzler/support", label: "Support" },
+    ],
     bundleId: "com.sammykins.puzzler",
     subscription: "Puzzle Pass",
     subscriptionProductId: "com.sammykins.puzzler.puzzlepass.monthly",
@@ -13,9 +20,3 @@ export const puzzler = {
     appleRefund: "https://support.apple.com/118223",
 };
 
-export const puzzlerPages = [
-    { href: "/puzzler", label: "ABOUT" },
-    { href: "/puzzler/privacy", label: "PRIVACY" },
-    { href: "/puzzler/terms", label: "TERMS" },
-    { href: "/puzzler/support", label: "SUPPORT" },
-];
