@@ -44,15 +44,11 @@ const currentYear = new Date().getFullYear();
                     <li><a href="/about">About</a></li>
                     <li><a href="/experience">Experience</a></li>
                     <li><a href="/skills">Skills</a></li>
+                    <li><a href="/projects">Projects</a></li>
                     <li>
-                        <a href="/projects">Projects</a>
+                        <span class="footer-app">Apps</span>
                         <ul class="footer-sublinks">
-                            {apps.map((app) => (
-                                <li>
-                                    <span class="footer-app">{app.name}</span>
-                                    {app.pages.map((page) => <a href={page.href}>{page.label}</a>)}
-                                </li>
-                            ))}
+                            {apps.map((app) => <li><a href={app.href}>{app.name}</a></li>)}
                         </ul>
                     </li>
                     <li><a href="/contact">Contact</a></li>
@@ -160,19 +156,17 @@ const currentYear = new Date().getFullYear();
         border-left: var(--border-medium) solid var(--border-light);
     }
 
-    .footer-sublinks li {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        column-gap: var(--space-2);
+    /* Same inset the links get from their hidden ▸ marker. */
+    .footer-app::before {
+        content: "▸ ";
+        visibility: hidden;
+        margin-right: -12px;
     }
 
     .footer-app {
         font-family: var(--font-mono);
         font-size: var(--text-sm);
-        font-weight: var(--font-bold);
-        color: var(--text-primary);
-        flex-basis: 100%;
+        color: var(--text-secondary);
     }
 
     .footer-bottom {
