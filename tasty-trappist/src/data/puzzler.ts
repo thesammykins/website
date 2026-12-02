@@ -12,7 +12,7 @@ export const puzzler = {
     bundleId: "com.sammykins.puzzler",
     subscription: "Puzzle Pass",
     subscriptionProductId: "com.sammykins.puzzler.puzzlepass.monthly",
-    supportEmail: "puzzler@samanthamyers.au",
+    supportEmail: "puzzler@sammykins.au",
     policiesUpdated: "2 December 2026",
     appleEula: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
     applePrivacy: "https://www.apple.com/legal/privacy/",
