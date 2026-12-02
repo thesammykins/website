@@ -1,20 +1,20 @@
 ---
-import PuzzlerPage from "../../components/PuzzlerPage.astro";
+import PuzzlerLayout from "../../layouts/PuzzlerLayout.astro";
 import { puzzler } from "../../data/puzzler";
 ---
 
-<PuzzlerPage
-    title="Puzzler Support"
-    heading="SUPPORT"
+<PuzzlerLayout
+    title="Support"
     description="Help with Puzzler and Puzzle Pass, and how to contact the developer."
-    showUpdated={false}
 >
-    <h2>Contact</h2>
-    <p>
-        Email <a href={`mailto:${puzzler.supportEmail}?subject=Puzzler%20support`}>{puzzler.supportEmail}</a>.
-        Include your app version, iPadOS version and what happened. Please don't
-        send payment details or Apple Account credentials.
-    </p>
+    <h1>Support</h1>
+    <div class="contact">
+        <p>
+            Email us with your app version, iPadOS version and what happened.
+            Please don't send payment details or Apple Account credentials.
+        </p>
+        <a href={`mailto:${puzzler.supportEmail}?subject=Puzzler%20support`}>{puzzler.supportEmail}</a>
+    </div>
 
     <h2>Puzzle Pass</h2>
     <ul>
@@ -44,8 +44,4 @@ import { puzzler } from "../../data/puzzler";
         backup.
     </p>
 
-    <p>
-        See also the <a href="/puzzler/privacy">privacy&nbsp;policy</a> and
-        <a href="/puzzler/terms">terms&nbsp;of&nbsp;use</a>.
-    </p>
-</PuzzlerPage>
+</PuzzlerLayout>

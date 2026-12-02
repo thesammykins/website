@@ -1,13 +1,14 @@
 ---
-import PuzzlerPage from "../../components/PuzzlerPage.astro";
+import PuzzlerLayout from "../../layouts/PuzzlerLayout.astro";
 import { puzzler } from "../../data/puzzler";
 ---
 
-<PuzzlerPage
-    title="Puzzler Terms of Use"
-    heading="TERMS OF USE"
+<PuzzlerLayout
+    title="Terms of Use"
     description="Terms of use for Puzzler, including the auto-renewing Puzzle Pass subscription and Apple's standard EULA."
 >
+    <h1>Terms of Use</h1>
+    <p class="updated">Last updated {puzzler.policiesUpdated}</p>
     <p>
         {puzzler.name} is licensed, not sold. Your use of the app is governed by
         <a href={puzzler.appleEula}>Apple's Standard Licensed Application End User License Agreement (EULA)</a>,
@@ -59,9 +60,4 @@ import { puzzler } from "../../data/puzzler";
         allows. Nothing in these terms limits rights you have under consumer law
         that cannot be excluded.
     </p>
-
-    <p>
-        See also the <a href="/puzzler/privacy">privacy&nbsp;policy</a> and
-        <a href="/puzzler/support">support</a>.
-    </p>
-</PuzzlerPage>
+</PuzzlerLayout>

@@ -48,7 +48,7 @@ const currentYear = new Date().getFullYear();
                     <li>
                         <span class="footer-app">Apps</span>
                         <ul class="footer-sublinks">
-                            {apps.map((app) => <li><a href={app.href}>{app.name}</a></li>)}
+                            {apps.map((app) => <li><a href={app.href} data-astro-reload>{app.name}</a></li>)}
                         </ul>
                     </li>
                     <li><a href="/contact">Contact</a></li>

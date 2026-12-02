@@ -62,7 +62,7 @@ const inApps = appPaths.some((path) => currentPath === path || currentPath.start
                     {
                         apps.map((app) => (
                             <li>
-                                <a href={app.href} class="nav-sublink" aria-current={currentPath === app.href ? "page" : undefined}>
+                                <a href={app.href} class="nav-sublink" data-astro-reload aria-current={currentPath === app.href ? "page" : undefined}>
                                     {app.name}
                                 </a>
                             </li>

@@ -1,35 +1,38 @@
 ---
-import PuzzlerPage from "../../components/PuzzlerPage.astro";
+import PuzzlerLayout from "../../layouts/PuzzlerLayout.astro";
 import { puzzler } from "../../data/puzzler";
+
+const frames = [
+    { src: "/puzzler/01-today.webp", alt: "Today's puzzle: a flower market jigsaw ready to play." },
+    { src: "/puzzler/04-match.webp", alt: "Match: a board of garden gems to line up at your own pace." },
+    { src: "/puzzler/05-patience.webp", alt: "Patience: a fresh deal of cards." },
+];
 ---
 
-<PuzzlerPage
-    title="Puzzler"
-    heading="PUZZLER"
-    description="Puzzler is a calm iPad puzzle app with jigsaw, sliding, word search and match puzzles. No ads, accounts or tracking."
-    intro="Calm puzzles for iPad, made for my nana."
-    showUpdated={false}
+<PuzzlerLayout
+    title={puzzler.name}
+    description="Calm iPad puzzles: jigsaw, sliding, word search, Match, Patience and Memory Pairs. No ads, accounts or tracking."
 >
-    <p>
-        {puzzler.name} has jigsaw, sliding, word search and match puzzles with
-        large, gentle controls. There are no timers, coins or energy meters.
+    <h1>Calm puzzles for iPad</h1>
+    <p class="lede">
+        Jigsaw, sliding and word search puzzles, plus Match, Patience and Memory
+        Pairs, with large, gentle controls. Made for my nana.
     </p>
+
+    <ul class="frames">
+        {frames.map((frame) => <li><img src={frame.src} alt={frame.alt} width="800" height="1067" loading="lazy" /></li>)}
+    </ul>
 
     <h2>Free to play</h2>
     <p>
-        Starter puzzles are free and stay free. An optional monthly
-        {puzzler.subscription} subscription adds new premium puzzles each month.
+        24 pictures, 8 slides, 8 word searches and three games are free for
+        good. An optional monthly {puzzler.subscription} adds about ten new
+        puzzles each month and pays for new art and games.
     </p>
 
-    <h2>Private by design</h2>
+    <h2>Private</h2>
     <p>
-        No ads, no accounts, no tracking and no analytics. Puzzles are bundled
-        with the app and progress stays on your iPad, so it plays offline.
-        Read the <a href="/puzzler/privacy">privacy&nbsp;policy</a>.
+        No ads, accounts or tracking. Progress stays on your iPad, and puzzles
+        play offline.
     </p>
-
-    <h2>Help</h2>
-    <p>
-        Questions or problems? Visit <a href="/puzzler/support">support</a>.
-    </p>
-</PuzzlerPage>
+</PuzzlerLayout>

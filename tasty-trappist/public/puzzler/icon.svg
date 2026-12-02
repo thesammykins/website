@@ -1,0 +1,24 @@
+<!-- Nanna Puzzle app icon, light appearance (also the App Store icon). Hand-written; render with design/icon/render.mjs. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#14281F" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#29634D"/>
+  <!-- One piece, tipped a little as if just picked up: knobs top, right and bottom, a socket on the left. -->
+  <g transform="rotate(-7 512 512)">
+    <path fill="#F6EDDC" filter="url(#lift)" d="M220.0,287.0 L377.5,287.0 C404.5,287.0 413.5,273.5 400.0,246.5 C368.5,192.5 400.0,152.0 445.0,152.0 C490.0,152.0 521.5,192.5 490.0,246.5 C476.5,273.5 485.5,287.0 512.5,287.0 L670.0,287.0 L670.0,444.5 C670.0,471.5 683.5,480.5 710.5,467.0 C764.5,435.5 805.0,467.0 805.0,512.0 C805.0,557.0 764.5,588.5 710.5,557.0 C683.5,543.5 670.0,552.5 670.0,579.5 L670.0,737.0 L512.5,737.0 C485.5,737.0 476.5,750.5 490.0,777.5 C521.5,831.5 490.0,872.0 445.0,872.0 C400.0,872.0 368.5,831.5 400.0,777.5 C413.5,750.5 404.5,737.0 377.5,737.0 L220.0,737.0 L220.0,579.5 C220.0,552.5 233.5,543.5 260.5,557.0 C314.5,588.5 355.0,557.0 355.0,512.0 C355.0,467.0 314.5,435.5 260.5,467.0 C233.5,480.5 220.0,471.5 220.0,444.5 L220.0,287.0 Z"/>
+    <!-- A five-petal garden flower centred in the piece's body. -->
+    <g transform="translate(512 512)">
+      <g fill="#E8A33D">
+        <circle cy="-68" r="52"/>
+        <circle cy="-68" r="52" transform="rotate(72)"/>
+        <circle cy="-68" r="52" transform="rotate(144)"/>
+        <circle cy="-68" r="52" transform="rotate(216)"/>
+        <circle cy="-68" r="52" transform="rotate(288)"/>
+      </g>
+      <circle r="38" fill="#B83361"/>
+    </g>
+  </g>
+</svg>

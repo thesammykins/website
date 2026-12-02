@@ -1,13 +1,14 @@
 ---
-import PuzzlerPage from "../../components/PuzzlerPage.astro";
+import PuzzlerLayout from "../../layouts/PuzzlerLayout.astro";
 import { puzzler } from "../../data/puzzler";
 ---
 
-<PuzzlerPage
-    title="Puzzler Privacy Policy"
-    heading="PRIVACY POLICY"
+<PuzzlerLayout
+    title="Privacy Policy"
     description="Puzzler does not collect personal data, usage data, diagnostics, identifiers or location data."
 >
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated {puzzler.policiesUpdated}</p>
     <p>
         The {puzzler.name} app ({puzzler.bundleId}) does not collect personal
         data, usage data, diagnostics, identifiers or location data. It contains
@@ -70,4 +71,4 @@ import { puzzler } from "../../data/puzzler";
         questions or deletion requests, email
         <a href={`mailto:${puzzler.supportEmail}`}>{puzzler.supportEmail}</a>.
     </p>
-</PuzzlerPage>
+</PuzzlerLayout>

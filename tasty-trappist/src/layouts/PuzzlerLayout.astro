@@ -1,0 +1,66 @@
+---
+// Puzzler subsite: its own look, taken from the app, with none of the
+// portfolio's header, ticker, transitions or footer.
+import "../styles/puzzler.css";
+import { puzzler } from "../data/puzzler";
+
+export interface Props {
+    title: string;
+    description: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "");
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = title === puzzler.name ? `${puzzler.name} for iPad` : `${title} | ${puzzler.name}`;
+---
+
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{fullTitle}</title>
+        <meta name="description" content={description} />
+        <meta name="theme-color" content="#F6EDDC" />
+        <link rel="canonical" href={url} />
+        <link rel="icon" type="image/svg+xml" href="/puzzler/icon.svg" />
+        <link rel="preload" href="/puzzler/fonts/nunito-extrabold.woff2" as="font" type="font/woff2" crossorigin />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+    </head>
+    <body>
+        <a href="#main" class="skip-link">Skip to content</a>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href={puzzler.href}>
+                    <img src="/puzzler/icon.svg" alt="" width="52" height="52" />
+                    {puzzler.name}
+                </a>
+                <nav class="site-nav" aria-label={puzzler.name}>
+                    <ul>
+                        {
+                            puzzler.pages.map((page) => (
+                                <li>
+                                    <a href={page.href} aria-current={currentPath === page.href ? "page" : undefined}>
+                                        {page.label}
+                                    </a>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </nav>
+            </div>
+        </header>
+        <main id="main" tabindex="-1">
+            <div class="wrap">
+                <slot />
+            </div>
+        </main>
+        <footer class="site-footer">
+            <div class="wrap"><a href="/">by Samantha Myers</a></div>
+        </footer>
+    </body>
+</html>
