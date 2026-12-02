@@ -1,0 +1,35 @@
+---
+import PuzzlerPage from "../../components/PuzzlerPage.astro";
+import { puzzler } from "../../data/puzzler";
+---
+
+<PuzzlerPage
+    title="Puzzler"
+    heading="PUZZLER"
+    description="Puzzler is a calm iPad puzzle app with jigsaw, sliding, word search and match puzzles. No ads, accounts or tracking."
+    intro="Calm puzzles for iPad, made for my nana."
+    showUpdated={false}
+>
+    <p>
+        {puzzler.name} has jigsaw, sliding, word search and match puzzles with
+        large, gentle controls. There are no timers, coins or energy meters.
+    </p>
+
+    <h2>Free to play</h2>
+    <p>
+        Starter puzzles are free and stay free. An optional monthly
+        {puzzler.subscription} subscription adds new premium puzzles each month.
+    </p>
+
+    <h2>Private by design</h2>
+    <p>
+        No ads, no accounts, no tracking and no analytics. Puzzles are bundled
+        with the app and progress stays on your iPad, so it plays offline.
+        Read the <a href="/puzzler/privacy">privacy policy</a>.
+    </p>
+
+    <h2>Help</h2>
+    <p>
+        Questions or problems? Visit <a href="/puzzler/support">support</a>.
+    </p>
+</PuzzlerPage>

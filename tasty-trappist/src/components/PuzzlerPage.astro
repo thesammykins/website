@@ -1,0 +1,141 @@
+---
+// Shared frame for the Puzzler app pages: heading, section links and prose.
+import MainLayout from "../layouts/MainLayout.astro";
+import TechnicalDivider from "./TechnicalDivider.astro";
+import { puzzler, puzzlerPages } from "../data/puzzler";
+
+export interface Props {
+    title: string;
+    heading: string;
+    description: string;
+    intro?: string;
+    showUpdated?: boolean;
+}
+
+const { title, heading, description, intro, showUpdated = true } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<MainLayout title={title} description={description}>
+    <section class="page-header" aria-labelledby="page-heading">
+        <div class="container">
+            <span class="header-label">{puzzler.name.toUpperCase()} FOR IPAD</span>
+            <h1 id="page-heading" class="page-title">{heading}</h1>
+            {intro && <p class="header-description">{intro}</p>}
+            <nav class="puzzler-links" aria-label="Puzzler">
+                {
+                    puzzlerPages.map((page) => (
+                        <a href={page.href} aria-current={currentPath === page.href ? "page" : undefined}>
+                            {page.label}
+                        </a>
+                    ))
+                }
+            </nav>
+        </div>
+    </section>
+
+    <div class="container">
+        <TechnicalDivider label={heading} variant="thick" />
+    </div>
+
+    <section class="puzzler-body">
+        <div class="container">
+            <article class="puzzler-prose">
+                {showUpdated && <p class="updated">Last updated: {puzzler.policiesUpdated}</p>}
+                <slot />
+            </article>
+        </div>
+    </section>
+</MainLayout>
+
+<style>
+    .page-header {
+        padding: var(--space-8) 0 var(--space-4);
+        position: relative;
+        z-index: 10;
+    }
+
+    .header-label {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        font-weight: var(--font-bold);
+        letter-spacing: var(--tracking-wider);
+        color: var(--accent-orange);
+        margin-bottom: var(--space-2);
+    }
+
+    .header-description {
+        font-family: var(--font-mono);
+        font-size: var(--text-lg);
+        line-height: var(--leading-relaxed);
+        max-width: 700px;
+    }
+
+    .puzzler-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-top: var(--space-4);
+    }
+
+    .puzzler-links a {
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        font-weight: var(--font-bold);
+        letter-spacing: var(--tracking-wide);
+        text-decoration: none;
+        color: var(--text-primary);
+        padding: var(--space-1) var(--space-2);
+        border: var(--border-medium) solid var(--border-heavy);
+        background: var(--bg-elevated);
+    }
+
+    .puzzler-links a:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-blue);
+    }
+
+    .puzzler-links a[aria-current="page"] {
+        background: var(--border-heavy);
+        color: var(--bg-elevated);
+    }
+
+    .puzzler-body {
+        padding: var(--space-6) 0 var(--space-12);
+        position: relative;
+        z-index: 10;
+    }
+
+    .puzzler-prose {
+        max-width: 760px;
+        font-family: var(--font-mono);
+        line-height: var(--leading-relaxed);
+    }
+
+    .puzzler-prose :global(h2) {
+        font-size: var(--text-2xl);
+        margin-top: var(--space-6);
+    }
+
+    .puzzler-prose :global(ul) {
+        padding-left: var(--space-3);
+        margin-bottom: var(--space-3);
+        color: var(--text-secondary);
+    }
+
+    .puzzler-prose :global(li) {
+        margin-bottom: var(--space-1);
+    }
+
+    .updated {
+        font-size: var(--text-sm);
+        color: var(--text-tertiary);
+    }
+
+    @media (max-width: 768px) {
+        .header-description {
+            font-size: var(--text-base);
+        }
+    }
+</style>
