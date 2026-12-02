@@ -1,18 +1,22 @@
 ---
-// Puzzler subsite: its own look, taken from the app, with none of the
+// Pastimery subsite: its own look, taken from the app, with none of the
 // portfolio's header, ticker, transitions or footer.
-import "../styles/puzzler.css";
-import { puzzler } from "../data/puzzler";
+import "../styles/pastimery.css";
+import { pastimery } from "../data/pastimery";
+import Hills from "../components/pastimery/Hills.astro";
+import PuzzleArt from "../components/pastimery/PuzzleArt.astro";
 
 export interface Props {
     title: string;
     description: string;
+    /** Legal pages get a quiet band with this heading; About supplies its own hero. */
+    heading?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, heading } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const fullTitle = title === puzzler.name ? `${puzzler.name} for iPad` : `${title} | ${puzzler.name}`;
+const fullTitle = title === pastimery.name ? `${pastimery.name} for iPad` : `${title} | ${pastimery.name}`;
 ---
 
 <!doctype html>
@@ -24,8 +28,8 @@ const fullTitle = title === puzzler.name ? `${puzzler.name} for iPad` : `${title
         <meta name="description" content={description} />
         <meta name="theme-color" content="#F6EDDC" />
         <link rel="canonical" href={url} />
-        <link rel="icon" type="image/svg+xml" href="/puzzler/icon.svg" />
-        <link rel="preload" href="/puzzler/fonts/nunito-extrabold.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="icon" type="image/svg+xml" href="/pastimery/icon.svg" />
+        <link rel="preload" href="/pastimery/fonts/nunito-extrabold.woff2" as="font" type="font/woff2" crossorigin />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={description} />
@@ -35,14 +39,14 @@ const fullTitle = title === puzzler.name ? `${puzzler.name} for iPad` : `${title
         <a href="#main" class="skip-link">Skip to content</a>
         <header class="site-header">
             <div class="wrap">
-                <a class="brand" href={puzzler.href}>
-                    <img src="/puzzler/icon.svg" alt="" width="52" height="52" />
-                    {puzzler.name}
+                <a class="brand" href={pastimery.href}>
+                    <img src="/pastimery/icon.svg" alt="" width="52" height="52" />
+                    {pastimery.name}
                 </a>
-                <nav class="site-nav" aria-label={puzzler.name}>
+                <nav class="site-nav" aria-label={pastimery.name}>
                     <ul>
                         {
-                            puzzler.pages.map((page) => (
+                            pastimery.pages.map((page) => (
                                 <li>
                                     <a href={page.href} aria-current={currentPath === page.href ? "page" : undefined}>
                                         {page.label}
@@ -55,7 +59,20 @@ const fullTitle = title === puzzler.name ? `${puzzler.name} for iPad` : `${title
             </div>
         </header>
         <main id="main" tabindex="-1">
-            <div class="wrap">
+            {
+                heading ? (
+                    <section class="band">
+                        <div class="wrap band__inner">
+                            <h1>{heading}</h1>
+                            <PuzzleArt class="band__art" />
+                        </div>
+                        <Hills tone="soft" />
+                    </section>
+                ) : (
+                    <slot name="hero" />
+                )
+            }
+            <div class="wrap content">
                 <slot />
             </div>
         </main>

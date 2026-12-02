@@ -1,0 +1,113 @@
+---
+// One small drawing per game, each with a slow loop (see .loop-* in
+// pastimery.css). Every drawing reads as a finished moment when motion is off.
+import { piecePath, board } from "./jigsaw";
+
+const s = 40;
+const jigsaw = board.map((edges, i) => piecePath(s, edges, 20 + (i % 2) * s, 20 + Math.floor(i / 2) * s));
+const jigsawFills = ["#E8A33D", "#FFFAF0", "#5E9E72"];
+
+const letters = ["MRKT", "LEAF", "OPYH", "WSEN"];
+
+const slideTiles = ["#E8A33D", "#F0C27A", "#5E9E72", "#B83361", "#2A6A4C", "#88B894", "#F6EDDC", "#E8A33D"];
+
+const petals = [0, 72, 144, 216, 288];
+---
+
+<ul class="games">
+    <li>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path d={jigsaw[3]} fill="none" stroke="#2A6A4C" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 4" />
+            {jigsawFills.map((fill, i) => <path d={jigsaw[i]} fill={fill} stroke="#14281F" stroke-opacity="0.15" stroke-width="1.5" />)}
+            <path class="loop-jigsaw" d={jigsaw[3]} fill="#B83361" />
+        </svg>
+        <h3>Jigsaw</h3>
+    </li>
+    <li>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            {
+                slideTiles.map((fill, i) => (
+                    <rect
+                        class={i === 7 ? "loop-slide" : undefined}
+                        x={15 + (i % 3) * 30}
+                        y={15 + Math.floor(i / 3) * 30}
+                        width="28"
+                        height="28"
+                        rx="5"
+                        fill={fill}
+                    />
+                ))
+            }
+            <rect x="75" y="75" width="28" height="28" rx="5" fill="none" stroke="#2A6A4C" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 4" />
+        </svg>
+        <h3>Sliding</h3>
+    </li>
+    <li>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <rect class="loop-word" x="10" y="35" width="100" height="24" rx="12" fill="#5E9E72" fill-opacity="0.35" />
+            {
+                letters.map((row, r) =>
+                    [...row].map((letter, c) => (
+                        <text x={22 + c * 25} y={28 + r * 24} text-anchor="middle" dominant-baseline="central">{letter}</text>
+                    )),
+                )
+            }
+        </svg>
+        <h3>Word search</h3>
+    </li>
+    <li>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <g fill="#5E9E72">
+                <polygon points="30,18 40,24 40,36 30,42 20,36 20,24" />
+                <polygon points="90,78 100,84 100,96 90,102 80,96 80,84" />
+                <polygon points="30,78 40,84 40,96 30,102 20,96 20,84" />
+            </g>
+            <rect x="80" y="20" width="20" height="20" rx="4" fill="#B83361" transform="rotate(45 90 30)" />
+            <g class="loop-match-row">
+                <circle cx="30" cy="60" r="11" fill="#E8A33D" />
+                <circle cx="90" cy="60" r="11" fill="#E8A33D" />
+                <circle class="loop-match-up" cx="60" cy="90" r="11" fill="#E8A33D" />
+            </g>
+            <g class="loop-match-down"><rect x="50" y="50" width="20" height="20" rx="4" fill="#B83361" transform="rotate(45 60 60)" /></g>
+            <circle cx="60" cy="30" r="11" fill="#E8A33D" />
+        </svg>
+        <h3>Match</h3>
+    </li>
+    <li>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <rect x="14" y="62" width="34" height="48" rx="5" fill="#2A6A4C" />
+            <rect x="16" y="60" width="34" height="48" rx="5" fill="#2A6A4C" stroke="#FFFAF0" stroke-width="2" />
+            <g class="loop-card">
+                <rect x="16" y="60" width="34" height="48" rx="5" fill="#FFFAF0" stroke="#14281F" stroke-opacity="0.25" stroke-width="1.5" />
+                <text x="23" y="72" class="card-mark">6</text>
+                <text x="33" y="94" class="card-suit">♣</text>
+            </g>
+            <rect x="70" y="12" width="34" height="48" rx="5" fill="#FFFAF0" stroke="#14281F" stroke-opacity="0.25" stroke-width="1.5" />
+            <text x="77" y="24" class="card-mark card-mark--red">7</text>
+            <text x="87" y="46" class="card-suit card-mark--red">♥</text>
+        </svg>
+        <h3>Patience</h3>
+    </li>
+    <li>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            {
+                [18, 64].map((x, i) => (
+                    <g style={`--delay: ${i * 400}ms`}>
+                        <g class="loop-memory-back">
+                            <rect x={x} y="32" width="38" height="56" rx="6" fill="#2A6A4C" />
+                            <circle cx={x + 19} cy="60" r="7" fill="none" stroke="#FFFAF0" stroke-width="2" />
+                        </g>
+                        <g class="loop-memory-face">
+                            <rect x={x} y="32" width="38" height="56" rx="6" fill="#FFFAF0" stroke="#14281F" stroke-opacity="0.25" stroke-width="1.5" />
+                            <g transform={`translate(${x + 19} 60)`}>
+                                {petals.map((turn) => <circle cy="-7" r="6" fill="#E8A33D" transform={`rotate(${turn})`} />)}
+                                <circle r="4.5" fill="#B83361" />
+                            </g>
+                        </g>
+                    </g>
+                ))
+            }
+        </svg>
+        <h3>Memory Pairs</h3>
+    </li>
+</ul>

@@ -1,24 +1,24 @@
 ---
-import PuzzlerLayout from "../../layouts/PuzzlerLayout.astro";
-import { puzzler } from "../../data/puzzler";
+import PastimeryLayout from "../../layouts/PastimeryLayout.astro";
+import { pastimery } from "../../data/pastimery";
 ---
 
-<PuzzlerLayout
+<PastimeryLayout
     title="Terms of Use"
-    description="Terms of use for Puzzler, including the auto-renewing Puzzle Pass subscription and Apple's standard EULA."
+    heading="Terms of Use"
+    description="Terms of use for Pastimery, including the auto-renewing Puzzle Pass subscription and Apple's standard EULA."
 >
-    <h1>Terms of Use</h1>
-    <p class="updated">Last updated {puzzler.policiesUpdated}</p>
+    <p class="updated">Last updated {pastimery.policiesUpdated}</p>
     <p>
-        {puzzler.name} is licensed, not sold. Your use of the app is governed by
-        <a href={puzzler.appleEula}>Apple's Standard Licensed Application End User License Agreement (EULA)</a>,
+        {pastimery.name} is licensed, not sold. Your use of the app is governed by
+        <a href={pastimery.appleEula}>Apple's Standard Licensed Application End User License Agreement (EULA)</a>,
         which forms part of these terms.
     </p>
 
     <h2>Puzzle Pass subscription</h2>
     <ul>
         <li>
-            {puzzler.subscription} ({puzzler.subscriptionProductId}) is an
+            {pastimery.subscription} ({pastimery.subscriptionProductId}) is an
             optional auto-renewable subscription billed monthly.
         </li>
         <li>
@@ -36,17 +36,17 @@ import { puzzler } from "../../data/puzzler";
             on your iPad, or from Settings → Manage Subscription in the app.
             Cancelling stops the next renewal; access continues until the
             current period ends. See
-            <a href={puzzler.appleCancel}>how to cancel an Apple subscription</a>.
+            <a href={pastimery.appleCancel}>how to cancel an Apple subscription</a>.
         </li>
         <li>
             Apple handles all billing and refunds. You can
-            <a href={puzzler.appleRefund}>request a refund from Apple</a>.
+            <a href={pastimery.appleRefund}>request a refund from Apple</a>.
         </li>
     </ul>
 
     <h2>What Puzzle Pass includes</h2>
     <p>
-        While active, {puzzler.subscription} unlocks the premium puzzles in each
+        While active, {pastimery.subscription} unlocks the premium puzzles in each
         monthly drop and the premium packs bundled with your installed app
         version. Free puzzles stay playable without a subscription. If paid
         access ends, premium puzzles lock again but your progress is kept.
@@ -60,4 +60,4 @@ import { puzzler } from "../../data/puzzler";
         allows. Nothing in these terms limits rights you have under consumer law
         that cannot be excluded.
     </p>
-</PuzzlerLayout>
+</PastimeryLayout>

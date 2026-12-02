@@ -1,16 +1,16 @@
 ---
-import PuzzlerLayout from "../../layouts/PuzzlerLayout.astro";
-import { puzzler } from "../../data/puzzler";
+import PastimeryLayout from "../../layouts/PastimeryLayout.astro";
+import { pastimery } from "../../data/pastimery";
 ---
 
-<PuzzlerLayout
+<PastimeryLayout
     title="Privacy Policy"
-    description="Puzzler does not collect personal data, usage data, diagnostics, identifiers or location data."
+    heading="Privacy Policy"
+    description="Pastimery does not collect personal data, usage data, diagnostics, identifiers or location data."
 >
-    <h1>Privacy Policy</h1>
-    <p class="updated">Last updated {puzzler.policiesUpdated}</p>
+    <p class="updated">Last updated {pastimery.policiesUpdated}</p>
     <p>
-        The {puzzler.name} app ({puzzler.bundleId}) does not collect personal
+        The {pastimery.name} app ({pastimery.bundleId}) does not collect personal
         data, usage data, diagnostics, identifiers or location data. It contains
         no advertising, third-party analytics or tracking technology.
     </p>
@@ -20,19 +20,19 @@ import { puzzler } from "../../data/puzzler";
         Puzzle attempts, completions, achievements, saved puzzle state,
         subscription-expiry evidence and preferences are stored only in the
         app's private storage on your iPad. The developer cannot access this
-        information. Delete {puzzler.name} from the iPad to remove it. Apple or
+        information. Delete {pastimery.name} from the iPad to remove it. Apple or
         an iPad backup may keep app data according to your backup settings and
         Apple's policies.
     </p>
 
     <h2>Purchases and Apple</h2>
     <p>
-        {puzzler.subscription} purchases are processed by Apple through the App
+        {pastimery.subscription} purchases are processed by Apple through the App
         Store. The developer never receives or stores payment-card details or
         Apple Account credentials. Apple may process purchase, subscription,
         device and account information under
-        <a href={puzzler.applePrivacy}>Apple's Privacy Policy</a>.
-        {puzzler.name} reads only Apple's verified subscription status to unlock
+        <a href={pastimery.applePrivacy}>Apple's Privacy Policy</a>.
+        {pastimery.name} reads only Apple's verified subscription status to unlock
         paid puzzles, and keeps the verified expiry date on the iPad so access
         continues offline until that date.
     </p>
@@ -46,14 +46,14 @@ import { puzzler } from "../../data/puzzler";
     <h2>Retention and deletion</h2>
     <p>
         Information on the iPad stays until the app replaces it during normal
-        use or you delete the app. There is no {puzzler.name} account. You can
-        manage or cancel {puzzler.subscription} in your Apple Account
+        use or you delete the app. There is no {pastimery.name} account. You can
+        manage or cancel {pastimery.subscription} in your Apple Account
         subscription settings; cancelling does not delete puzzle progress.
     </p>
 
     <h2>Children</h2>
     <p>
-        {puzzler.name} collects no information from anyone, including children.
+        {pastimery.name} collects no information from anyone, including children.
     </p>
 
     <h2>Support emails</h2>
@@ -69,6 +69,6 @@ import { puzzler } from "../../data/puzzler";
         Any future data collection would require this policy, the app and its
         App Store privacy details to be updated before release. For privacy
         questions or deletion requests, email
-        <a href={`mailto:${puzzler.supportEmail}`}>{puzzler.supportEmail}</a>.
+        <a href={`mailto:${pastimery.supportEmail}`}>{pastimery.supportEmail}</a>.
     </p>
-</PuzzlerLayout>
+</PastimeryLayout>
