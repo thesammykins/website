@@ -1,6 +1,7 @@
 ---
 // Navigation Component - Military-style top navigation
 import SpinningGlobe from "./SpinningGlobe.svelte";
+import { apps } from "../data/apps";
 
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -11,6 +12,9 @@ const navLinks = [
     { href: "/skills", label: "SKILLS" },
     { href: "/projects", label: "PROJECTS" },
 ];
+// APPS stays highlighted on every page of every app it lists.
+const appPaths = apps.map((app) => app.href);
+const inApps = appPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
 ---
 
 <nav class="main-nav" aria-label="Primary">
@@ -45,6 +49,27 @@ const navLinks = [
                     </a>
                 ))
             }
+            <div class="nav-menu">
+                <button
+                    class={`nav-link submenu-toggle ${inApps ? "nav-link--active" : ""}`}
+                    aria-expanded="false"
+                    aria-controls="apps-menu"
+                    data-section={appPaths.join(" ")}
+                >
+                    APPS <span aria-hidden="true">▾</span>
+                </button>
+                <ul class="submenu" id="apps-menu">
+                    {
+                        apps.map((app) => (
+                            <li>
+                                <a href={app.href} class="nav-sublink" data-astro-reload aria-current={currentPath === app.href ? "page" : undefined}>
+                                    {app.name}
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
             <button class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
                 <span class="theme-icon theme-icon--light">☀</span>
                 <span class="theme-icon theme-icon--dark">☾</span>
@@ -60,6 +85,8 @@ const navLinks = [
     const links = nav.querySelector<HTMLElement>(".nav-links")!;
     const mobile = window.matchMedia("(max-width: 1199px)");
     const theme = nav.querySelector<HTMLButtonElement>(".theme-toggle")!;
+    const menu = nav.querySelector<HTMLElement>(".nav-menu")!;
+    const submenuToggle = menu.querySelector<HTMLButtonElement>(".submenu-toggle")!;
     // CSS can blur a newly hidden control before the media-query event fires.
     let lastFocused: EventTarget | null = null;
     document.addEventListener("focusin", (event) => { lastFocused = event.target; });
@@ -80,12 +107,14 @@ const navLinks = [
     });
     document.addEventListener("astro:after-swap", () => {
         const path = location.pathname.replace(/\/$/, "") || "/";
-        nav.querySelectorAll<HTMLAnchorElement>(".nav-link, .nav-cta").forEach((link) => {
+        nav.querySelectorAll<HTMLAnchorElement>("a.nav-link, .nav-cta, .nav-sublink").forEach((link) => {
             const active = new URL(link.href).pathname === path;
             link.classList.toggle("nav-link--active", active && link.classList.contains("nav-link"));
             if (active) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
+        const section = submenuToggle.dataset.section!.split(" ").some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+        submenuToggle.classList.toggle("nav-link--active", section);
     });
     // Native snapshot capture briefly suppresses hit testing, retargeting clicks to
     // <html>. Recover header links only in that window so rapid clicks aren't lost.
@@ -101,6 +130,40 @@ const navLinks = [
             link.click();
         }
     });
+    // APPS menu: a mouse opens it on hover; a tap or keyboard press pins it
+    // open until Escape, an outside click or navigation.
+    let pinned = false;
+    function setSubmenu(open: boolean, pin = false) {
+        pinned = open && pin;
+        // Drop the panel from the nav's bottom border, whatever the row height.
+        if (open && !mobile.matches) menu.style.setProperty("--submenu-gap", `${nav.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom}px`);
+        submenuToggle.setAttribute("aria-expanded", String(open));
+        menu.classList.toggle("nav-menu--open", open);
+    }
+    submenuToggle.addEventListener("click", () => {
+        const open = submenuToggle.getAttribute("aria-expanded") === "true";
+        setSubmenu(!(open && pinned), true);
+    });
+    menu.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse" && !mobile.matches) setSubmenu(true, pinned);
+    });
+    menu.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "mouse" && !mobile.matches && !pinned) setSubmenu(false);
+    });
+    menu.addEventListener("focusout", (event) => {
+        if (!menu.contains(event.relatedTarget as Node | null)) setSubmenu(false);
+    });
+    menu.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && submenuToggle.getAttribute("aria-expanded") === "true") {
+            event.stopPropagation();
+            setSubmenu(false);
+            submenuToggle.focus();
+        }
+    });
+    document.addEventListener("pointerdown", (event) => {
+        if (!menu.contains(event.target as Node)) setSubmenu(false);
+    });
+    document.addEventListener("astro:before-preparation", () => setSubmenu(false));
     setOpen(false);
     toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
     nav.addEventListener("keydown", (event) => {
@@ -260,6 +323,84 @@ const navLinks = [
         font-size: 0.75em;
     }
 
+    .nav-menu {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .submenu-toggle {
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        cursor: pointer;
+    }
+
+    .submenu-toggle span {
+        display: inline-block;
+        transition: transform var(--transition-fast);
+    }
+
+    .nav-menu--open .submenu-toggle span {
+        transform: rotate(180deg);
+    }
+
+    .submenu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        list-style: none;
+        min-width: 220px;
+        /* The top border overlaps the nav's bottom border. */
+        margin-top: calc(var(--submenu-gap, var(--space-3)) - var(--border-thick));
+        background: var(--bg-elevated);
+        border: var(--border-thick) solid var(--border-heavy);
+        box-shadow: 4px 4px 0 var(--border-heavy);
+        padding: var(--space-2) 0;
+        z-index: var(--z-dropdown);
+    }
+
+    .submenu::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        /* Keeps the pointer inside the menu while crossing to the panel. */
+        height: var(--submenu-gap, var(--space-3));
+    }
+
+    .nav-menu--open .submenu,
+    :global(html:not(.js)) .nav-menu:hover .submenu,
+    :global(html:not(.js)) .nav-menu:focus-within .submenu {
+        display: block;
+    }
+
+    .nav-sublink {
+        display: block;
+        font-family: var(--font-primary);
+        font-size: var(--text-sm);
+        font-weight: var(--font-semibold);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-wide);
+        color: var(--text-primary);
+        text-decoration: none;
+        padding: var(--space-1) var(--space-3);
+        border-left: 3px solid transparent;
+    }
+
+    .nav-sublink:hover {
+        color: var(--accent-blue);
+        background: var(--bg-secondary);
+    }
+
+    .nav-sublink[aria-current="page"] {
+        color: var(--accent-orange);
+        border-left-color: var(--accent-orange);
+    }
+
     .theme-toggle {
         background: none;
         border: var(--border-medium) solid var(--border-light);
@@ -383,6 +524,39 @@ const navLinks = [
             border-bottom-color: transparent;
             border-left-color: var(--accent-orange);
             background: var(--bg-secondary);
+        }
+
+        .nav-menu {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .submenu-toggle {
+            text-align: left;
+            min-height: 44px;
+        }
+
+        .nav-menu--open .submenu-toggle {
+            border-left-color: var(--accent-orange);
+        }
+
+        .submenu {
+            position: static;
+            flex-basis: 100%;
+            margin: 0;
+            min-width: 0;
+            border: none;
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: none;
+            background: var(--bg-secondary);
+        }
+
+        .submenu::before {
+            display: none;
+        }
+
+        .nav-sublink {
+            padding: var(--space-2) var(--space-6);
         }
 
         .theme-toggle {

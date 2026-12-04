@@ -1,0 +1,744 @@
+/* Pastimery subsite. Colours and Nunito come from the app and its store frames. */
+@font-face {
+    font-family: "Nunito";
+    font-weight: 800;
+    font-display: swap;
+    src: url("/pastimery/fonts/nunito-extrabold.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Nunito";
+    font-weight: 600;
+    font-display: swap;
+    src: url("/pastimery/fonts/nunito-semibold.woff2") format("woff2");
+}
+
+:root {
+    --green: #2a6a4c;
+    --green-deep: #14281f;
+    --cream: #f6eddc;
+    --paper: #fffaf0;
+    --line: #e3d6bd;
+    --leaf: #5e9e72;
+    --orange: #e8a33d;
+    --pink: #b83361;
+    --sky: #ece9d3;
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--green-deep);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    /* Long identifiers such as the subscription product ID must not widen the page. */
+    overflow-wrap: break-word;
+}
+
+h1,
+h2,
+.brand {
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: clamp(2.25rem, 6vw, 3.25rem);
+    margin: 0 0 1rem;
+}
+
+h2 {
+    font-size: 1.6rem;
+    margin: 2.5rem 0 0.5rem;
+}
+
+p,
+ul {
+    margin: 0 0 1rem;
+}
+
+li {
+    margin-bottom: 0.5rem;
+}
+
+a {
+    color: var(--green);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.wrap {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.site-header .wrap {
+    max-width: 72rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.6rem;
+    text-decoration: none;
+}
+
+.brand img {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+}
+
+.site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.site-nav li {
+    margin: 0;
+}
+
+.site-nav a {
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.25rem 0;
+    border-bottom: 3px solid transparent;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    border-bottom-color: var(--green);
+}
+
+main {
+    padding: 0 0 4rem;
+    container-type: inline-size;
+}
+
+main:focus {
+    outline: none;
+}
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -10rem;
+    background: var(--green);
+    color: var(--cream);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+.content {
+    padding-top: 2.5rem;
+}
+
+.lede {
+    font-size: 1.4rem;
+}
+
+.wrap--wide {
+    max-width: 72rem;
+}
+
+/* Wider than the text column: up to 69rem, centred on the page. */
+.wide {
+    margin-inline: calc(50% - min(34.5rem, 50cqw - 1.5rem));
+}
+
+.games,
+.frames {
+    display: grid;
+    gap: 1.5rem;
+    margin: 1.5rem 0 3rem;
+    padding: 0;
+    list-style: none;
+}
+
+.content > :first-child,
+.content > :first-child > h2:first-child {
+    margin-top: 0;
+}
+
+.games li,
+.frames li {
+    margin: 0;
+}
+
+/* ---------- Hero and band ---------- */
+
+.hero,
+.band {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(var(--cream), var(--sky));
+}
+
+.hero__inner {
+    max-width: 72rem;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 2rem;
+    padding-top: 3rem;
+    padding-bottom: clamp(6rem, 12vw, 10rem);
+    position: relative;
+    z-index: 1;
+}
+
+.hero h1 {
+    font-size: clamp(2.5rem, 5.5vw, 3.75rem);
+    text-wrap: balance;
+}
+
+.hero__art {
+    width: 100%;
+    max-width: 26rem;
+    justify-self: center;
+}
+
+.band__inner {
+    max-width: 72rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-top: 2.5rem;
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+    position: relative;
+    z-index: 1;
+}
+
+.band h1 {
+    margin: 0;
+}
+
+.band__art {
+    width: 9rem;
+    flex: none;
+}
+
+.hills {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: clamp(5rem, 12vw, 9rem);
+}
+
+.hill--back {
+    fill: #a9c9a4;
+}
+
+.hills--garden .hill--front {
+    fill: var(--green);
+}
+
+.hills--soft .hill--front {
+    fill: var(--cream);
+}
+
+/* The front hill continues into this band behind the games. */
+.garden {
+    position: relative;
+    background: var(--green);
+    padding: 0.5rem 0 5rem;
+}
+
+.garden h2 {
+    color: var(--cream);
+    margin-top: 0;
+}
+
+.garden .games {
+    margin-bottom: 0;
+}
+
+.garden__edge {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 3rem;
+    fill: var(--cream);
+}
+
+/* ---------- Puzzle art ---------- */
+
+.puzzle-art {
+    display: block;
+    overflow: visible;
+}
+
+.puzzle-art__piece,
+.puzzle-art__flower,
+.puzzle-art__loose {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* ---------- Games ---------- */
+
+.games {
+    grid-template-columns: repeat(6, 1fr);
+}
+
+.games li {
+    background: var(--paper);
+    border-radius: 20px;
+    padding: 1rem 0.75rem 0.75rem;
+    text-align: center;
+    box-shadow: 0 6px 18px rgb(20 40 31 / 0.08);
+}
+
+.games svg {
+    display: block;
+    width: 100%;
+    max-width: 8rem;
+    margin: 0 auto;
+}
+
+/* Only the moving parts: a CSS origin would also shift SVG rotate() attributes. */
+.games [class^="loop-"] {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.games text {
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    fill: var(--green-deep);
+}
+
+.games .card-mark {
+    font-size: 12px;
+}
+
+.games .card-suit {
+    font-size: 18px;
+    text-anchor: middle;
+}
+
+.games .card-mark--red {
+    fill: var(--pink);
+}
+
+.games h3 {
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--green);
+    margin: 0.5rem 0 0;
+}
+
+/* ---------- Frames ---------- */
+
+.frames {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.frames img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgb(20 40 31 / 0.15);
+}
+
+.notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.notes section {
+    background: var(--paper);
+    border-radius: 20px;
+    padding: 0.25rem 1.5rem 0.5rem;
+}
+
+.notes h2 {
+    margin-top: 1.25rem;
+}
+
+/* ---------- Legal and support ---------- */
+
+.contact {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 0 0 1.5rem;
+}
+
+.contact a {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.updated {
+    color: #4a5a52;
+    font-size: 1.05rem;
+}
+
+.site-footer {
+    border-top: 2px solid var(--line);
+    padding: 2rem 0 3rem;
+    font-size: 1.05rem;
+}
+
+/* ---------- Motion: only for visitors who have not asked for less ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    .puzzle-art__piece {
+        animation: piece-home 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
+    }
+
+    .puzzle-art__flower {
+        animation: bloom 1s cubic-bezier(0.34, 1.4, 0.64, 1) 1.5s both;
+    }
+
+    .puzzle-art__float {
+        animation: float 7s ease-in-out 2.5s infinite;
+    }
+
+    .puzzle-art__loose {
+        animation: drift 12s ease-in-out var(--delay) infinite alternate;
+    }
+
+    .loop-jigsaw {
+        animation: jigsaw 5s ease-in-out infinite;
+    }
+
+    .loop-slide {
+        animation: slide 4.5s ease-in-out infinite;
+    }
+
+    .loop-word {
+        transform-origin: left center;
+        animation: word 5s ease-in-out infinite;
+    }
+
+    .loop-match-down {
+        animation: match-down 6s ease-in-out infinite;
+    }
+
+    .loop-match-up {
+        animation: match-up 6s ease-in-out infinite;
+    }
+
+    .loop-match-row {
+        animation: match-row 6s ease-in-out infinite;
+    }
+
+    .loop-card {
+        animation: card 6s ease-in-out infinite;
+    }
+
+    .loop-memory-back {
+        animation: memory-back 6s ease-in-out var(--delay) infinite;
+    }
+
+    .loop-memory-face {
+        animation: memory-face 6s ease-in-out var(--delay) infinite;
+    }
+
+    /* Scroll-linked motion where the browser supports it; static otherwise. */
+    @supports (animation-timeline: scroll()) {
+        .hill--back {
+            animation: hill-sink linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 60vh;
+        }
+
+        .hero__art {
+            animation: art-rise linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 60vh;
+        }
+
+        .frames li {
+            animation: frame-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+
+        .frames li:nth-child(odd) {
+            --tilt: -5deg;
+        }
+
+        .frames li:nth-child(even) {
+            --tilt: 5deg;
+        }
+    }
+}
+
+@keyframes piece-home {
+    from {
+        transform: translate(var(--fx), var(--fy)) rotate(var(--fr));
+    }
+    75% {
+        transform: translate(0, 0) rotate(0) scale(1.03);
+    }
+    88% {
+        transform: scale(0.99);
+    }
+    to {
+        transform: none;
+    }
+}
+
+@keyframes bloom {
+    from {
+        transform: scale(0) rotate(-72deg);
+    }
+    to {
+        transform: none;
+    }
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes drift {
+    to {
+        transform: translate(14px, -18px) rotate(14deg);
+    }
+}
+
+@keyframes jigsaw {
+    0%,
+    15%,
+    100% {
+        transform: translate(18px, -24px) rotate(12deg);
+    }
+    45%,
+    80% {
+        transform: none;
+    }
+}
+
+@keyframes slide {
+    0%,
+    25%,
+    100% {
+        transform: none;
+    }
+    45%,
+    80% {
+        transform: translateX(30px);
+    }
+}
+
+@keyframes word {
+    0%,
+    10%,
+    100% {
+        transform: scaleX(0);
+    }
+    45%,
+    85% {
+        transform: none;
+    }
+}
+
+@keyframes match-down {
+    0%,
+    15%,
+    95%,
+    100% {
+        transform: none;
+    }
+    30%,
+    80% {
+        transform: translateY(30px);
+    }
+}
+
+@keyframes match-up {
+    0%,
+    15%,
+    95%,
+    100% {
+        transform: none;
+    }
+    30%,
+    80% {
+        transform: translateY(-30px);
+    }
+}
+
+@keyframes match-row {
+    0%,
+    32%,
+    55%,
+    100% {
+        transform: none;
+    }
+    43% {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes card {
+    0%,
+    15% {
+        transform: none;
+        opacity: 1;
+    }
+    45%,
+    80% {
+        transform: translate(54px, -24px);
+        opacity: 1;
+    }
+    90% {
+        transform: translate(54px, -24px);
+        opacity: 0;
+    }
+    91% {
+        transform: none;
+        opacity: 0;
+    }
+    100% {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@keyframes memory-back {
+    0%,
+    10%,
+    82%,
+    100% {
+        transform: none;
+    }
+    18%,
+    74% {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes memory-face {
+    0%,
+    18%,
+    74%,
+    100% {
+        transform: scaleX(0);
+    }
+    26%,
+    66% {
+        transform: none;
+    }
+}
+
+@keyframes hill-sink {
+    to {
+        transform: translateY(40px);
+    }
+}
+
+@keyframes art-rise {
+    to {
+        transform: translateY(-48px);
+    }
+}
+
+@keyframes frame-in {
+    from {
+        transform: translateY(64px) rotate(var(--tilt)) scale(0.92);
+        opacity: 0.35;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 1100px) {
+    .games {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .frames {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    body {
+        font-size: 1.15rem;
+    }
+
+    .hero__inner {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        padding-top: 0.5rem;
+    }
+
+    .hero__art {
+        max-width: 14rem;
+        grid-row: 1;
+    }
+
+    .games {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .frames {
+        gap: 1rem;
+    }
+
+    .notes {
+        grid-template-columns: 1fr;
+    }
+
+    .band__art {
+        width: 6rem;
+    }
+
+    .contact a {
+        font-size: 1.2rem;
+    }
+
+    .site-nav ul {
+        gap: 0.25rem 1.25rem;
+    }
+}

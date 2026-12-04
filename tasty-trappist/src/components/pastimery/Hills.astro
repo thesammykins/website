@@ -1,0 +1,14 @@
+---
+// Rolling garden hills like the App Store frames. The back hill sinks a little
+// as the page scrolls (see .hill in pastimery.css); the front one meets the page.
+export interface Props {
+    /** garden: the front hill runs into a green section below; soft: it meets the cream page. */
+    tone?: "garden" | "soft";
+}
+const { tone = "garden" } = Astro.props;
+---
+
+<svg class={`hills hills--${tone}`} viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="hill hill--back" d="M0,120 C240,60 420,40 720,90 C1000,136 1200,70 1440,40 L1440,220 L0,220 Z" />
+    <path class="hill hill--front" d="M0,170 C300,120 520,190 820,150 C1080,116 1260,150 1440,120 L1440,220 L0,220 Z" />
+</svg>

@@ -1,0 +1,68 @@
+---
+import PastimeryLayout from "../../layouts/PastimeryLayout.astro";
+import Hills from "../../components/pastimery/Hills.astro";
+import PuzzleArt from "../../components/pastimery/PuzzleArt.astro";
+import GameLoops from "../../components/pastimery/GameLoops.astro";
+import { pastimery } from "../../data/pastimery";
+---
+
+<PastimeryLayout
+    title={pastimery.name}
+    description="Calm iPad puzzles: jigsaw, sliding, word search, Match, Patience and Memory Pairs. No ads, accounts or tracking."
+>
+    <Fragment slot="hero">
+    <section class="hero">
+        <div class="wrap hero__inner">
+            <div class="hero__text">
+                <h1>Calm puzzles for iPad</h1>
+                <p class="lede">
+                    Jigsaw, sliding and word search puzzles, plus Match, Patience
+                    and Memory Pairs, with large, gentle controls. Made for my nana.
+                </p>
+            </div>
+            <PuzzleArt class="hero__art" />
+        </div>
+        <Hills />
+    </section>
+    <section class="garden" aria-labelledby="games-heading">
+        <div class="wrap wrap--wide">
+            <h2 id="games-heading">Six ways to play</h2>
+            <GameLoops />
+        </div>
+        <svg class="garden__edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0,60 L0,30 C320,0 640,50 960,30 C1180,16 1320,10 1440,24 L1440,60 Z" />
+        </svg>
+    </section>
+    </Fragment>
+
+    <section class="wide" aria-labelledby="frames-heading">
+    <h2 id="frames-heading">In the app</h2>
+    <ul class="frames">
+        {
+            pastimery.frames.map((frame) => (
+                <li>
+                    <img src={`/pastimery/frames/${frame.file}.webp`} alt={frame.alt} width="700" height="933" loading="lazy" />
+                </li>
+            ))
+        }
+    </ul>
+    </section>
+
+    <div class="notes">
+        <section>
+            <h2>Free to play</h2>
+            <p>
+                24 pictures, 8 slides, 8 word searches and three games are free
+                for good. An optional monthly {pastimery.subscription} adds about
+                ten new puzzles each month and pays for new art and games.
+            </p>
+        </section>
+        <section>
+            <h2>Private</h2>
+            <p>
+                No ads, accounts or tracking. Progress stays on your iPad, and
+                puzzles play offline.
+            </p>
+        </section>
+    </div>
+</PastimeryLayout>

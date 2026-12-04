@@ -1,5 +1,6 @@
 ---
 // Footer Component
+import { apps } from "../data/apps";
 const currentYear = new Date().getFullYear();
 ---
 
@@ -44,6 +45,12 @@ const currentYear = new Date().getFullYear();
                     <li><a href="/experience">Experience</a></li>
                     <li><a href="/skills">Skills</a></li>
                     <li><a href="/projects">Projects</a></li>
+                    <li>
+                        <span class="footer-app">Apps</span>
+                        <ul class="footer-sublinks">
+                            {apps.map((app) => <li><a href={app.href} data-astro-reload>{app.name}</a></li>)}
+                        </ul>
+                    </li>
                     <li><a href="/contact">Contact</a></li>
                     <li><a href="/llms.txt">Agent-readable profile</a></li>
                 </ul>
@@ -140,6 +147,26 @@ const currentYear = new Date().getFullYear();
     .footer-links a:hover::before {
         opacity: 1;
         margin-right: 4px;
+    }
+
+    .footer-sublinks {
+        list-style: none;
+        margin: var(--space-1) 0 0;
+        padding-left: var(--space-3);
+        border-left: var(--border-medium) solid var(--border-light);
+    }
+
+    /* Same inset the links get from their hidden ▸ marker. */
+    .footer-app::before {
+        content: "▸ ";
+        visibility: hidden;
+        margin-right: -12px;
+    }
+
+    .footer-app {
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
     }
 
     .footer-bottom {

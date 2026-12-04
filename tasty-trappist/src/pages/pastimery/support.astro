@@ -1,0 +1,47 @@
+---
+import PastimeryLayout from "../../layouts/PastimeryLayout.astro";
+import { pastimery } from "../../data/pastimery";
+---
+
+<PastimeryLayout
+    title="Support"
+    heading="Support"
+    description="Help with Pastimery and Puzzle Pass, and how to contact the developer."
+>
+    <div class="contact">
+        <p>
+            Email us with your app version, iPadOS version and what happened.
+            Please don't send payment details or Apple Account credentials.
+        </p>
+        <a href={`mailto:${pastimery.supportEmail}?subject=Pastimery%20support`}>{pastimery.supportEmail}</a>
+    </div>
+
+    <h2>Puzzle Pass</h2>
+    <ul>
+        <li>
+            <strong>Restore a purchase:</strong> open Settings → Restore
+            Purchases in the app while online.
+        </li>
+        <li>
+            <strong>Cancel or change:</strong> open Settings → Manage
+            Subscription in the app, or Settings → your name → Subscriptions on
+            the iPad. See <a href={pastimery.appleCancel}>Apple's guide</a>.
+        </li>
+        <li>
+            <strong>Refunds:</strong> Apple handles billing, so
+            <a href={pastimery.appleRefund}>request a refund from Apple</a>.
+        </li>
+        <li>
+            A pending purchase unlocks once Apple confirms it. If Family Sharing
+            access ends, premium puzzles lock again but progress stays.
+        </li>
+    </ul>
+
+    <h2>Progress and offline play</h2>
+    <p>
+        Puzzles are bundled with the app and play offline. Progress is saved
+        only on the iPad, so deleting the app removes it unless it is in an iPad
+        backup.
+    </p>
+
+</PastimeryLayout>

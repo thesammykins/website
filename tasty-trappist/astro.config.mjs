@@ -11,5 +11,12 @@ export default defineConfig({
   compressHTML: true,
   outDir: portalPreview ? "../.amp/preview" : "../docs",
   integrations: [svelte()],
+  // Pastimery was called Puzzler before it had a trademark-safe name.
+  redirects: {
+    "/puzzler": "/pastimery",
+    "/puzzler/privacy": "/pastimery/privacy",
+    "/puzzler/terms": "/pastimery/terms",
+    "/puzzler/support": "/pastimery/support",
+  },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 });

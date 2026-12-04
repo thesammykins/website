@@ -1,0 +1,54 @@
+---
+// Four pieces in the icon's colours that drift in and click together, with the
+// icon's flower opening over the seam. Without motion it shows the finished board.
+import { piecePath, board } from "./jigsaw";
+
+export interface Props {
+    class?: string;
+}
+const { class: className = "" } = Astro.props;
+
+const size = 100;
+// Fill, and where each piece starts before it drifts home.
+const pieces = [
+    { fill: "#E8A33D", from: "--fx: -70px; --fy: -40px; --fr: -18deg" },
+    { fill: "#FFFAF0", from: "--fx: 80px; --fy: -60px; --fr: 14deg" },
+    { fill: "#2A6A4C", from: "--fx: -90px; --fy: 60px; --fr: 12deg" },
+    { fill: "#B83361", from: "--fx: 60px; --fy: 80px; --fr: -16deg" },
+];
+// Two spare pieces that wander slowly around the board, like the store frames.
+const loose = [
+    { fill: "#B83361", d: piecePath(34, [1, 0, -1, 1], 208, -30), delay: "0s" },
+    { fill: "#E8A33D", d: piecePath(30, [0, 1, 1, -1], -40, 196), delay: "-6s" },
+];
+const petals = [0, 72, 144, 216, 288];
+---
+
+<svg class={`puzzle-art ${className}`} viewBox="-50 -50 300 300" role="img" aria-label="Four jigsaw pieces fitting together, with a flower in the middle">
+    <defs>
+        <filter id="piece-lift" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#14281F" flood-opacity="0.22" />
+        </filter>
+    </defs>
+    {loose.map((piece) => <path class="puzzle-art__loose" style={`--delay: ${piece.delay}`} fill={piece.fill} d={piece.d} />)}
+    <g class="puzzle-art__float">
+    <g class="puzzle-art__board" filter="url(#piece-lift)">
+        {
+            pieces.map((piece, i) => (
+                <path
+                    class="puzzle-art__piece"
+                    style={`${piece.from}; --delay: ${i * 140}ms`}
+                    fill={piece.fill}
+                    d={piecePath(size, board[i], (i % 2) * size, Math.floor(i / 2) * size)}
+                />
+            ))
+        }
+    </g>
+    <g transform="translate(100 100)"><g class="puzzle-art__flower">
+        <g fill="#FFFAF0" stroke="#14281F" stroke-opacity="0.12" stroke-width="2">
+            {petals.map((turn) => <circle cy="-24" r="19" transform={`rotate(${turn})`} />)}
+        </g>
+        <circle r="14" fill="#E8A33D" />
+    </g></g>
+    </g>
+</svg>
