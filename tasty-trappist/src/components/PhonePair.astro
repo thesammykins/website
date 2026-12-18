@@ -52,7 +52,9 @@ const { images } = Astro.props;
                     phones.forEach((phone, i) => {
                         const { x, y, roll, yaw, pitch } = motion.pose(i);
                         phone.style.transform = `translate(${x}em, ${y}em) rotate(${roll}rad) rotateY(${yaw}rad) rotateX(${pitch}rad)`;
-                        phone.toggleAttribute("data-back", Math.cos(yaw) < 0);
+                        const facing = Math.cos(yaw);
+                        phone.toggleAttribute("data-back", facing < 0);
+                        phone.toggleAttribute("data-edge", Math.abs(facing) < 0.2);
                     });
                     frame = moving ? requestAnimationFrame(render) : 0;
                 }
@@ -67,6 +69,7 @@ const { images } = Astro.props;
                     phones.forEach((phone) => {
                         phone.style.removeProperty("transform");
                         phone.removeAttribute("data-back");
+                        phone.removeAttribute("data-edge");
                     });
                 }
                 reduced.addEventListener("change", reset, { signal });
@@ -131,8 +134,10 @@ const { images } = Astro.props;
         background: var(--metal);
         pointer-events: none;
     }
-    div::before,
-    div::after {
+    /* Only bridge the chassis layers edge-on. At shallow angles these thin
+       surfaces can rasterise as dotted lines across the display. */
+    [data-edge]::before,
+    [data-edge]::after {
         content: "";
         position: absolute;
         width: 0.112em;
@@ -144,7 +149,7 @@ const { images } = Astro.props;
         transform: rotateY(90deg);
         pointer-events: none;
     }
-    div::after {
+    [data-edge]::after {
         transform: rotateY(90deg) translateZ(0.28em);
     }
     [data-back] img:first-child,
