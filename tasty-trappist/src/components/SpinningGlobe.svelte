@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { autoplay } from './autoplay';
+    import { globeDrag } from './globeDrag';
     // World Atlas 2.0.2 / Natural Earth; notice: /licenses/world-atlas.txt.
     import worldMapUrl from '../data/countries-110m.json?url';
 
@@ -8,6 +9,7 @@
     let ctx: CanvasRenderingContext2D | null;
     let animationId: number;
     let rotation = 0;
+    let latitude = 0;
     let worldData: ReturnType<typeof project>[][] | null = null;
     let lastFrame = 0;
     let reducedMotion = false;
@@ -128,15 +130,24 @@
     function drawGlobe() {
         if (!ctx || !canvas) return;
 
-        const dpr = window.devicePixelRatio || 1;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const centerX = canvas.width / (2 * dpr);
-        const centerY = canvas.height / (2 * dpr);
+        ctx.clearRect(0, 0, GLOBE_SIZE, GLOBE_SIZE);
+        const centerX = RADIUS;
+        const centerY = RADIUS;
         const radius = RADIUS - 3;
         const angle = rotation * Math.PI / 180;
         const sin = Math.sin(angle);
         const cos = Math.cos(angle);
+        const tilt = latitude * Math.PI / 180;
+        const up = Math.sin(tilt);
+        const forward = Math.cos(tilt);
+        function view(point: ReturnType<typeof project>) {
+            const depth = point.z * cos + point.x * sin;
+            if (depth * forward - point.y * up <= 0) return null;
+            return {
+                x: centerX + (point.x * cos - point.z * sin) * (radius - 2),
+                y: centerY + (point.y * forward + depth * up) * (radius - 2),
+            };
+        }
 
         // BRUTALIST STYLING
         // Heavy border for globe
@@ -149,8 +160,12 @@
         // Ocean fill - tactical dark
         ctx.fillStyle = '#0a1128';
         ctx.beginPath();
-        ctx.arc(centerX, centerY, radius - 2, 0, Math.PI * 2);
+        ctx.arc(centerX, centerY, radius - 1, 0, Math.PI * 2);
         ctx.fill();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius - 3, 0, Math.PI * 2);
+        ctx.clip();
 
         // Draw graticule (grid lines) for military look
         ctx.strokeStyle = '#00eaff33';
@@ -160,12 +175,9 @@
             ctx.beginPath();
             let first = true;
             for (const point of line) {
-                if (point.z * cos + point.x * sin > 0) {
-                    const x = centerX + (point.x * cos - point.z * sin) * (radius - 2);
-                    const y = centerY + point.y * (radius - 2);
-                    first ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-                    first = false;
-                }
+                const p = view(point);
+                if (p) first ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+                first = !p;
             }
             ctx.stroke();
         }
@@ -181,15 +193,13 @@
                 let first = true;
 
                 for (const point of shape) {
-                    if (point.z * cos + point.x * sin > 0) {
-                        const x = centerX + (point.x * cos - point.z * sin) * (radius - 2);
-                        const y = centerY + point.y * (radius - 2);
-
+                    const p = view(point);
+                    if (p) {
                         if (first) {
-                            ctx.moveTo(x, y);
+                            ctx.moveTo(p.x, p.y);
                             first = false;
                         } else {
-                            ctx.lineTo(x, y);
+                            ctx.lineTo(p.x, p.y);
                         }
                     }
                 }
@@ -200,10 +210,9 @@
         }
 
         // Melbourne targeting marker - military style
-        const melbPos = project(MELBOURNE_LON, MELBOURNE_LAT, rotation);
-        if (melbPos.z > 0) {
-            const melbX = centerX + melbPos.x * (radius - 2);
-            const melbY = centerY + melbPos.y * (radius - 2);
+        const melbPos = view(project(MELBOURNE_LON, MELBOURNE_LAT, 0));
+        if (melbPos) {
+            const {x: melbX, y: melbY} = melbPos;
 
             // Crosshair target
             const size = 6;
@@ -228,6 +237,7 @@
             ctx.arc(melbX, melbY, 2, 0, Math.PI * 2);
             ctx.fill();
         }
+        ctx.restore();
     }
 
     function animate(timestamp = performance.now()) {
@@ -237,7 +247,7 @@
         }
         const elapsed = lastFrame ? Math.min(timestamp - lastFrame, 50) : 0;
         lastFrame = timestamp;
-        rotation += ROTATION_SPEED * elapsed / (1000 / 60);
+        if (!canvas.onpointermove) rotation += ROTATION_SPEED * elapsed / (1000 / 60);
         if (rotation >= 360) rotation -= 360;
 
         drawGlobe();
@@ -248,7 +258,6 @@
         const syncAnimation = () => {
             cancelAnimationFrame(animationId);
             lastFrame = 0;
-            if (reducedMotion) rotation = MELBOURNE_LON;
             if (!document.hidden && visible) animate();
         };
         const observer = new IntersectionObserver(([entry]) => {
@@ -258,12 +267,15 @@
         if (canvas) {
             ctx = canvas.getContext('2d');
 
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = GLOBE_SIZE * dpr;
-            canvas.height = GLOBE_SIZE * dpr;
+            globeDrag(canvas, () => [rotation, latitude], (lon, lat) => {
+                rotation = lon;
+                latitude = lat;
+                drawGlobe();
+            });
+            canvas.width = canvas.height = GLOBE_SIZE * 2;
 
             if (ctx) {
-                ctx.scale(dpr, dpr);
+                ctx.scale(2, 2);
                 syncAnimation();
             }
         }
@@ -296,6 +308,9 @@
 <style>
     .globe-canvas {
         display: block;
+        touch-action: none;
+        cursor: grab;
         color: var(--accent-orange);
     }
+    .globe-canvas:active { cursor: grabbing; }
 </style>

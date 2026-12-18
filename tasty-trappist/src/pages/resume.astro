@@ -2,7 +2,7 @@
 import "../styles/design-tokens.css";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/ibm-plex-mono/latin-400.css";
-import { capabilities, certification, education, employers, person } from "../data/career";
+import { certification, education, employers, person } from "../data/career";
 ---
 
 <!doctype html>
@@ -28,25 +28,68 @@ import { capabilities, certification, education, employers, person } from "../da
                     <a href={`mailto:${person.email}`}>{person.email}</a>
                     <a href={person.linkedin}>{person.linkedin.replace("https://www.", "")}</a>
                 </div>
-                <p>{capabilities.map((c) => c.name).join(" · ")}</p>
+                <p>
+                    I’ve worked in IT support and corporate engineering since 2011. I’ve run a service desk,
+                    managed a fleet of 100+ devices with Jamf and built tools to automate Mac setup. At the
+                    Town of Gawler, I cut hardware deployment time from three weeks to one.
+                </p>
+                <p>
+                    <strong>Platforms:</strong> macOS, iOS, Windows, Linux, Jamf, Okta, Google Workspace and
+                    Active Directory
+                </p>
+                <p>
+                    <strong>Portfolio:</strong> <a href={Astro.site}>{Astro.site!.hostname}</a>
+                </p>
             </header>
-            {employers.map(({ company, location, roles }) => (
-                <section>
-                    <h2>
+            <h2>Experience</h2>
+            {employers.map(({ id, company, location, roles }) => (
+                <section class:list={{ earlier: id === "apple" }}>
+                    {id === "apple" && <h2>Earlier experience</h2>}
+                    <h3>
                         {company} <small>{location}</small>
-                    </h2>
-                    {roles.map(({ title, period, summary }) => (
+                    </h3>
+                    {roles.map(({ title, period, achievements }) => (
                         <div>
-                            <h3>
+                            <h4>
                                 {title} <small>{period}</small>
-                            </h3>
-                            <p>{summary}</p>
+                            </h4>
+                            {achievements.length > 0 && (
+                                <ul>
+                                    {achievements.map((item) => (
+                                        <li>{item}</li>
+                                    ))}
+                                </ul>
+                            )}
                         </div>
                     ))}
                 </section>
             ))}
             <section>
-                <h2>Credentials</h2>
+                <h2>Selected software projects</h2>
+                <ul>
+                    <li>
+                        <a href="https://rosterease.app/">RosterEase</a> · Built an iPhone and iPad app that
+                        imports rosters from photos and PDFs. Users can check overnight shifts before saving
+                        and change one shift without rewriting the rotation.
+                    </li>
+                    <li>
+                        <a href={new URL("/pastimery/", Astro.site)}>Pastimery</a> · Built six offline iPad
+                        games for my nana, with large controls and progress saved on the device. Players can
+                        return to a puzzle without signing in.
+                    </li>
+                    <li>
+                        <a href="https://github.com/thesammykins/shelfskip">Shelfskip</a> · Built a Plex player
+                        for Android phones, foldables and TV. Added a remaining-time filter so viewers can
+                        find something they can finish before they leave.
+                    </li>
+                    <li>
+                        <a href="https://github.com/thesammykins/new-mac">new-mac</a> · Wrote a Python tool to
+                        set up a Mac from a profile, preview changes and restore the previous configuration.
+                    </li>
+                </ul>
+            </section>
+            <section>
+                <h2>Certification & education</h2>
                 <p>
                     {certification.title} · {certification.date} · ID {certification.id}
                 </p>
@@ -68,8 +111,8 @@ import { capabilities, certification, education, employers, person } from "../da
     }
     nav,
     .contact,
-    h2,
-    h3 {
+    h3,
+    h4 {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
@@ -96,7 +139,8 @@ import { capabilities, certification, education, employers, person } from "../da
     }
     h1,
     h2,
-    h3 {
+    h3,
+    h4 {
         text-transform: uppercase;
         margin: 0;
         line-height: 1.2;
@@ -106,14 +150,31 @@ import { capabilities, certification, education, employers, person } from "../da
         margin: 0.8em 0 0.15em;
     }
     h2 {
-        font-size: 1.4em;
-    }
-    h2 small {
-        font-size: 0.65em;
+        font: 600 0.95em var(--font-mono);
+        color: var(--accent-blue);
+        margin-top: 1.6em;
+        break-after: avoid;
     }
     h3 {
-        margin-top: 0.65em;
-        font-size: 1em;
+        font-size: 1.25em;
+    }
+    h3 small {
+        font-size: 0.7em;
+    }
+    h4 {
+        margin-top: 0.5em;
+        font-size: 1.05em;
+        text-transform: none;
+    }
+    ul {
+        margin: 0.3em 0 0;
+        padding-left: 1.25em;
+    }
+    li + li {
+        margin-top: 0.15em;
+    }
+    li a {
+        font-weight: 700;
     }
     p {
         margin: 0.25em 0 0;
@@ -122,20 +183,18 @@ import { capabilities, certification, education, employers, person } from "../da
         margin-top: 1em;
     }
     section {
-        margin-top: 1.8em;
-        padding-top: 0.8em;
-        border-top: var(--border-thin) solid currentColor;
+        margin-top: 1.25em;
         break-inside: avoid;
     }
     @page {
-        margin: 15mm;
+        margin: 13mm 15mm;
     }
     @media print {
         body {
             padding: 0;
             max-width: none;
             font-size: 10pt;
-            line-height: 1.35;
+            line-height: 1.3;
         }
         nav {
             display: none;
@@ -148,8 +207,19 @@ import { capabilities, certification, education, employers, person } from "../da
             color: inherit;
             text-decoration: none;
         }
-        section {
-            margin-top: 1.25em;
+        section,
+        h2 {
+            margin-top: 1em;
+        }
+        .earlier {
+            break-before: page;
+        }
+        .earlier,
+        .earlier h2 {
+            margin-top: 0;
+        }
+        .earlier h2 {
+            margin-bottom: 0.6em;
         }
     }
 </style>

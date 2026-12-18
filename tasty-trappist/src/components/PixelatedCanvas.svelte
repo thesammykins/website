@@ -6,12 +6,14 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { autoplay } from "./autoplay";
+    import { sunset } from "./pixelPalette";
 
     // Core props
     export let src: string;
     export let alt: string = "";
     export let className: string = "";
     export let pixelSize: number = 16;
+    export let palette: "Original" | "Sunset" = "Original";
 
     // Fade animation props
     export let enableRandomFade: boolean = true;
@@ -207,6 +209,10 @@
                     pixelSize,
                     pixelSize,
                 );
+                if (palette === "Sunset") {
+                    const { r, g, b } = avgColor;
+                    [avgColor.r, avgColor.g, avgColor.b] = sunset(r * 0.3 + g * 0.6 + b * 0.1);
+                }
                 // Edge fades are fixed for this image; bake them into its alpha
                 // once rather than recalculating four distances per block/frame.
                 let edgeOpacity = 1;

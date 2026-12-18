@@ -10,7 +10,11 @@
 @import '@fontsource/ibm-plex-mono/latin-600.css';
 @import '@fontsource/ibm-plex-mono/latin-700.css';
 
-:root { --signal: #ff5923; }
+:root {
+  --sunset-berry: #c33273;
+  --sunset-peach: #ffc896;
+  --signal: #ff5980;
+}
 .chapter { padding-block: clamp(42px, 6vw, 96px); }
 .chapter h1 { font-size: clamp(40px, 9vw, 116px); letter-spacing: 0; line-height: 1; }
 .spread { display: grid; grid-template-columns: 52% 42%; gap: 6%; }

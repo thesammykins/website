@@ -14,7 +14,7 @@ const links = [
 
 <nav aria-label="Primary">
     <div class="container bar">
-        <button data-panel="atlas" aria-label="Open work atlas" title="Work atlas">
+        <button data-panel="atlas" aria-label="Open work atlas" title="Drag to spin · Click for work atlas">
             <SpinningGlobe client:load />
         </button>
         <a href="/" class="brand">
@@ -61,6 +61,8 @@ const links = [
         ))}
         <dt>Local time</dt>
         <dd data-clock></dd>
+        <dt>iPhone model</dt>
+        <dd><a href="/licenses/phone-model.txt" data-astro-reload>MajdyModels · CC BY 4.0</a></dd>
     </dl>
     <a href="/profile.json" data-astro-reload>
         Profile JSON ↗
@@ -75,8 +77,8 @@ const links = [
         {links.map(([text, href]) => (
             <a href={href}>Open {text}</a>
         ))}
-        <a href="/resume/" data-astro-reload>
-            Print / Save résumé
+        <a href="/resume/" target="_blank" rel="noopener" data-astro-reload>
+            Print / Save résumé ↗
         </a>
         <button data-copy>Copy email</button>
         <button id="switch">Toggle dark mode</button>
@@ -136,6 +138,30 @@ const links = [
         filter();
         const panel = document.getElementById(id);
         if (panel instanceof HTMLDialogElement) panel.showModal();
+    }
+    for (const dialog of document.querySelectorAll("dialog")) {
+        dialog.setAttribute("closedby", "any");
+        if ("closedBy" in HTMLDialogElement.prototype) continue;
+
+        // Older browsers send backdrop events to the dialog itself, just like padding clicks.
+        function outside(event: MouseEvent) {
+            const rect = dialog.getBoundingClientRect();
+            return (
+                event.target === dialog &&
+                (event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom)
+            );
+        }
+        let startedOutside = false;
+        dialog.onpointerdown = (event) => {
+            startedOutside = outside(event);
+        };
+        dialog.onclick = (event) => {
+            if (startedOutside && outside(event)) dialog.close();
+            startedOutside = false;
+        };
     }
     document.addEventListener("keydown", (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

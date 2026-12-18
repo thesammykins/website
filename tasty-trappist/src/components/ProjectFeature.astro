@@ -1,6 +1,7 @@
 ---
 import type { Project } from "../data/projects";
 import ProjectDemo from "./ProjectDemo.svelte";
+import PhonePair from "./PhonePair.astro";
 
 interface Props {
     project: Project;
@@ -40,9 +41,13 @@ const href = `/projects/${project.slug}/`;
                 </div>
                 {project.screens.map(({ images }, i) => (
                     <div class="screens" hidden={i !== 0}>
-                        {images.map(({ file, alt }) => (
-                            <img src={`/showcase/${file}.webp`} alt={alt} loading="lazy" />
-                        ))}
+                        {images.length === 2 ? (
+                            <PhonePair images={images} />
+                        ) : (
+                            images.map(({ file, alt }) => (
+                                <img src={`/showcase/${file}.webp`} alt={alt} loading="lazy" />
+                            ))
+                        )}
                     </div>
                 ))}
             </product-tour>
@@ -56,7 +61,7 @@ const href = `/projects/${project.slug}/`;
         "product-tour",
         class extends HTMLElement {
             connectedCallback() {
-                const buttons = this.querySelectorAll("button");
+                const buttons = this.querySelectorAll<HTMLButtonElement>('[role="group"] > button');
                 const views = this.querySelectorAll<HTMLElement>(".screens");
                 buttons.forEach((button, index) => {
                     button.onclick = () =>
@@ -83,6 +88,17 @@ const href = `/projects/${project.slug}/`;
     .screens {
         height: min(80cqw, 460px);
         margin-top: var(--space-2);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .screens:not([hidden]) {
+            animation: reveal 260ms ease-out;
+        }
+    }
+    @keyframes reveal {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
     }
     .screens img {
         object-fit: contain;
