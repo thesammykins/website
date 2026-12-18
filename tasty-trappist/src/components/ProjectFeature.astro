@@ -45,7 +45,7 @@ const href = `/projects/${project.slug}/`;
                             <PhonePair images={images} />
                         ) : (
                             images.map(({ file, alt }) => (
-                                <img src={`/showcase/${file}.webp`} alt={alt} loading="lazy" />
+                                <img class="project-screen" src={`/showcase/${file}.webp`} alt={alt} loading="lazy" />
                             ))
                         )}
                     </div>
@@ -100,10 +100,10 @@ const href = `/projects/${project.slug}/`;
             transform: translateY(8px);
         }
     }
-    .screens img {
-        object-fit: contain;
-        min-width: 0;
-        height: 100%;
+    .screens > img {
+        align-self: center;
+        max-width: 100%;
+        max-height: 100%;
     }
     button {
         color: inherit;

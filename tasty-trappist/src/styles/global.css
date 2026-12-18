@@ -17,6 +17,12 @@
 }
 .chapter { padding-block: clamp(42px, 6vw, 96px); }
 .chapter h1 { font-size: clamp(40px, 9vw, 116px); letter-spacing: 0; line-height: 1; }
+.project-screen {
+  border-radius: clamp(8px, 1.2vw, 16px);
+  box-shadow:
+    0 0 0 var(--border-thin) color-mix(in srgb, var(--text-primary) 28%, transparent),
+    0 6px 16px rgb(0 0 0 / 14%);
+}
 .spread { display: grid; grid-template-columns: 52% 42%; gap: 6%; }
 .spread p { font: 450 clamp(19px, 2vw, 26px)/1.5 var(--font-primary); }
 .action, .textlink { display: inline-block; color:var(--text-primary); background:none; border:0; cursor:pointer; font:600 14px var(--font-mono); text-decoration:none; text-transform:uppercase; }

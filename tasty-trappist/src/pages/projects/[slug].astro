@@ -37,6 +37,7 @@ const { project, next } = Astro.props;
                 <div class="frames">
                     {pastimery.frames.map((frame) => (
                         <img
+                            class="project-screen"
                             src={`/pastimery/frames/${frame.file}.webp`}
                             width="700"
                             height="933"
