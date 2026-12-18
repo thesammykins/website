@@ -1,0 +1,110 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import ProjectFeature from "../../components/ProjectFeature.astro";
+import { projectDefs } from "../../data/projects";
+import { pastimery } from "../../data/pastimery";
+
+export function getStaticPaths() {
+    return projectDefs.map((project, i) => ({
+        params: { slug: project.slug },
+        props: { project, next: projectDefs[(i + 1) % projectDefs.length] },
+    }));
+}
+const { project, next } = Astro.props;
+---
+
+<MainLayout title={project.name} description={project.description}>
+    <div class="container story">
+        <a href="/projects/">← All projects</a>
+        <ProjectFeature project={project} detail />
+        <div class="notes">
+            <section>
+                <h2>Why I built it</h2>
+                <p>{project.why}</p>
+            </section>
+            <section>
+                <h2>How it works</h2>
+                <p>{project.how}</p>
+            </section>
+            <section>
+                <h2>What stuck</h2>
+                <p>{project.lesson}</p>
+            </section>
+        </div>
+        {project.slug === "pastimery" && (
+            <section>
+                <h2>On the iPad</h2>
+                <div class="frames">
+                    {pastimery.frames.map((frame) => (
+                        <img
+                            src={`/pastimery/frames/${frame.file}.webp`}
+                            width="700"
+                            height="933"
+                            alt={frame.alt}
+                            loading="lazy"
+                        />
+                    ))}
+                </div>
+            </section>
+        )}
+        <a href={`/projects/${next.slug}/`}>Next / {next.name} →</a>
+    </div>
+</MainLayout>
+<style>
+    .story {
+        display: grid;
+        grid-template-columns: 100%;
+        gap: var(--space-8);
+        padding-block: var(--space-6) var(--space-12);
+    }
+    a,
+    h2 {
+        font: var(--text-sm)/1.5 var(--font-mono);
+        text-transform: uppercase;
+        color: inherit;
+        letter-spacing: var(--tracking-wide);
+    }
+    a {
+        justify-self: start;
+        text-decoration-color: var(--accent-orange);
+    }
+    a:hover {
+        color: var(--accent-orange);
+    }
+    .notes,
+    .frames {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-4);
+    }
+    .frames {
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-2);
+    }
+    img {
+        width: 100%;
+        height: auto;
+    }
+    h2 {
+        margin-bottom: var(--space-2);
+    }
+    h2::before {
+        content: "◆ ";
+        color: var(--accent-orange);
+    }
+    p {
+        font: var(--text-xl)/1.5 var(--font-primary);
+        margin: 0;
+    }
+    @media (max-width: 800px) {
+        .notes {
+            grid-template-columns: 100%;
+        }
+        .frames {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .story {
+            gap: var(--space-6);
+        }
+    }
+</style>

@@ -1,0 +1,24 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Labs from "../components/Labs.astro";
+---
+
+<MainLayout
+    title="Labs"
+    description="Remix Samantha Myers’ pixel portrait and spin the portfolio globe in your browser."
+>
+    <div class="container chapter lab">
+        <h1>
+            Labs<span>.</span>
+        </h1>
+        <Labs />
+    </div>
+</MainLayout>
+<style>
+    .lab {
+        max-width: 1100px;
+    }
+    span {
+        color: var(--signal);
+    }
+</style>

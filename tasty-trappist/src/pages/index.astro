@@ -1,760 +1,341 @@
 ---
-// Homepage - Streamlined Defense Intelligence style
 import MainLayout from "../layouts/MainLayout.astro";
-import BorderBox from "../components/BorderBox.astro";
 import PixelatedCanvas from "../components/PixelatedCanvas.svelte";
-import TechnicalHeader from "../components/TechnicalHeader.astro";
-import TechnicalDivider from "../components/TechnicalDivider.astro";
-import StatusIndicator from "../components/StatusIndicator.astro";
-import { deployment, employment } from "../data/employment";
-import { projectDefs } from "../data/projects";
+import Showcase from "../components/Showcase.astro";
+import Labs from "../components/Labs.astro";
+import Timeline from "../components/Timeline.astro";
+import Notes from "../components/Notes.astro";
+import { employment } from "../data/employment";
+import { notes } from "../data/notesFeed";
+const current = employment.currentRole;
+const latest = notes.find((note) => note.author === "Samantha");
 ---
 
-<MainLayout
-    title="Home"
-    description={employment.availableForDeployment
-        ? "Samantha Myers — IT support, corporate engineering, and IT operations. Open to new opportunities."
-        : `Samantha Myers — ${employment.currentRole.title} at ${employment.currentRole.company}. Specializing in IT support, backend enablement, and strategic systems engineering.`}
->
-    <!-- Page-Level Background Portrait - rendered at body level -->
-    <div slot="page-background" class="hero-background">
-        <PixelatedCanvas
-            src="/hero-home.webp"
-            alt=""
-            className="background-portrait"
-            pixelSize={5}
-            fadeInterval={1500}
-            fadePixelsPerTick={800}
-            fadeSpeed={0.02}
-            initialOpacityMin={0.85}
-            initialOpacityMax={1.0}
-            fadeOutMin={0.2}
-            fadeOutMax={0.4}
-            fadeInMin={0.8}
-            fadeInMax={1.0}
-            hoverRadius={3}
-            hoverFadeStrength={0.6}
-            enableHover={true}
-            autoRestore={true}
-            edgeBlurTop={150}
-            edgeBlurLeft={200}
-            edgeBlurBottom={150}
-            client:idle={{ timeout: 500 }}
-        />
-        <div class="background-gradient"></div>
-    </div>
-
-    <!-- Technical Header -->
+<MainLayout title="Home">
     <div class="container">
-        <TechnicalHeader sector="MELBOURNE" status="OPERATIONAL" showTimestamp={true} />
-    </div>
-
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-badge">
-                    <span class="badge-text">DOES SUPPORT GOOD®</span>
-                </div>
-
-                <h1 class="hero-title">
-                    CORPORATE<br />
-                    ENGINEERING<br />
-                    EXCELLENCE
+        <section class="hero">
+            <div class="intro">
+                <strong class="eyebrow">Does support good®</strong>
+                <h1>
+                    Samantha
+                    <br />
+                    Myers<span>.</span>
                 </h1>
-
-                <p class="hero-subtitle">
-                    Field-tested IT support experience and some leadership under
-                    my belt, I specialise in building user-first systems that
-                    actually work. Keeping the lights on, one door unlock at a
-                    time.
+            </div>
+            <div class="art">
+                <div class="sun"></div>
+                <PixelatedCanvas
+                    src="/hero-home.webp"
+                    alt="Samantha Myers"
+                    pixelSize={5}
+                    fadeInterval={1500}
+                    fadePixelsPerTick={800}
+                    fadeSpeed={0.02}
+                    initialOpacityMin={0.85}
+                    initialOpacityMax={1.0}
+                    fadeOutMin={0.2}
+                    fadeOutMax={0.4}
+                    fadeInMin={0.8}
+                    fadeInMax={1.0}
+                    hoverRadius={3}
+                    enableHover={true}
+                    autoRestore={true}
+                    client:idle={{ timeout: 500 }}
+                />
+                <noscript>
+                    <img src="/hero-home.webp" alt="Samantha Myers" width="500" height="500" />
+                </noscript>
+            </div>
+            <div class="copy">
+                <p>
+                    {employment.availableForDeployment
+                        ? "Open to new opportunities."
+                        : `IT Support Engineer at ${current.company}.`}{" "}
+                    Based in Melbourne, Australia.
                 </p>
-
-                <div class="hero-stats">
-                    <div class="stat">
-                        <span class="stat-value">14+</span>
-                        <span class="stat-label">YEARS</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-value">100+</span>
-                        <span class="stat-label">DEVICES</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-value">ACTIVE</span>
-                        <span class="stat-label">STATUS</span>
-                    </div>
-                </div>
-
-                <div class="hero-cta">
-                    <a href="/contact" class="btn btn-primary">CONTACT</a>
-                    <a href="/about" class="btn btn-secondary">ABOUT →</a>
-                    <a href="/experience" class="btn btn-outline"
-                        >OPERATIONS →</a
-                    >
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="container">
-      <TechnicalDivider label="CAPABILITY OVERVIEW" variant="thick" />
-    </div>
-
-    <!-- Quick Capabilities - Condensed -->
-    <section class="capabilities-compact">
-        <div class="container">
-            <h2 class="sr-only">CAPABILITIES</h2>
-            <BorderBox variant="tactical">
-                <div class="capabilities-row">
-                    <div class="cap-item">
-                        <div class="cap-icon">◆</div>
-                        <h3 class="cap-title">TECHNICAL SYSTEMS</h3>
-                        <p class="cap-desc">
-                            Infrastructure, fleet management, cloud operations
-                        </p>
-                    </div>
-                    <div class="cap-item">
-                        <div class="cap-icon">▲</div>
-                        <h3 class="cap-title">TEAM LEADERSHIP</h3>
-                        <p class="cap-desc">
-                            Engineering management, service delivery,
-                            collaboration
-                        </p>
-                    </div>
-                    <div class="cap-item">
-                        <div class="cap-icon">■</div>
-                        <h3 class="cap-title">STRATEGIC PLANNING</h3>
-                        <p class="cap-desc">
-                            System design, optimization, technical solutions
-                        </p>
-                    </div>
-                </div>
-            </BorderBox>
-        </div>
-    </section>
-
-    <!-- Current Role Highlight - Minimal -->
-    <section class="current-role">
-        <div class="container">
-            <h2 class="section-title">
-                ■ DEPLOYMENT STATUS
-                <StatusIndicator status="active" label="" showLabel={false} size="md" />
-            </h2>
-
-            <BorderBox variant="clipped">
-                <div class="role-grid">
-                    <div class="role-info">
-                        <div class="role-heading">
-                            {deployment.logo && <img class="role-logo" src={deployment.logo} alt={`${deployment.company} logo`} width="48" height="48" loading="lazy" decoding="async" />}
-                            <div>
-                                <h3 class="role-title">{deployment.title}</h3>
-                                <p class="role-company">{deployment.company}</p>
-                                <p class="role-period">{deployment.period}</p>
-                            </div>
-                        </div>
-                        <p class="role-desc">{deployment.description}</p>
-                    </div>
-                    <div class="role-actions">
-                        <a href="/contact" class="btn btn-primary"
-                            >INITIATE CONTACT →</a
-                        >
-                        <a href="/experience" class="btn btn-outline"
-                            >FULL HISTORY →</a
-                        >
-                        <a href="/skills" class="btn btn-outline"
-                            >CAPABILITIES →</a
-                        >
-                    </div>
-                </div>
-            </BorderBox>
-        </div>
-    </section>
-
-    <!-- Featured Projects - Homepage Teaser -->
-    <section class="featured-projects">
-        <div class="container">
-            <h2 class="section-title">
-                ■ FEATURED PROJECTS
-            </h2>
-
-            <div class="featured-grid">
-                {projectDefs.filter((project) => project.featured).map((project) => (
-                    <a href="/projects" class="featured-card">
-                        <div class="featured-heading">
-                            {project.logo
-                                ? <img class="featured-logo" src={project.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />
-                                : <span class="featured-initials" aria-hidden="true">{project.initials}</span>}
-                            <div>
-                                <h3 class="featured-name">{project.name}</h3>
-                                <span class={`featured-lang lang-tag--${project.language.toLowerCase()}`}>{project.language}</span>
-                            </div>
-                        </div>
-                        <p class="featured-desc">{project.description}</p>
-                        <span class="featured-arrow" aria-hidden="true">→</span>
+                <p>
+                    I keep people working, build software for problems that annoy me, and occasionally fix
+                    doors.
+                </p>
+                <div class="actions">
+                    <a class="action" href="#selected">
+                        Explore work ↓
                     </a>
-                ))}
+                    <a class="textlink" href="/contact/">
+                        Get in touch →
+                    </a>
+                </div>
             </div>
-
-            <div class="featured-cta">
-                <a href="/projects" class="btn btn-outline"
-                    >VIEW ALL PROJECTS →</a
-                >
-                <a
-                    href="https://github.com/thesammykins"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-outline"
-                    >GITHUB PROFILE →</a
-                >
-            </div>
+        </section>
+        <div class="readout">
+            <a href="/work/">14+ years in IT</a>
+            <button data-panel="atlas">
+                Melbourne, AU / <time data-clock></time>
+            </button>
+            <button data-panel="system">Systems operational ↗</button>
         </div>
-    </section>
+        <section class="block current">
+            <h2>Current operations</h2>
+            <div class="now">
+                <a href="/work/">
+                    <small>{employment.availableForDeployment ? "Looking for" : "Working at"}</small>
+                    {employment.availableForDeployment ? "New opportunities" : current.company} ↗
+                </a>
+                <a href="/projects/pastimery/">
+                    <small>Building</small>Pastimery ↗
+                </a>
+                <a href="/projects/tidy-tabs/">
+                    <small>Exploring</small>On-device AI ↗
+                </a>
+                {latest && (
+                    <a href={latest.url}>
+                        <small>Writing</small>
+                        {latest.title} ↗
+                    </a>
+                )}
+            </div>
+        </section>
+        <section class="block" id="selected">
+            <h2>Selected projects</h2>
+            <Showcase />
+        </section>
+        <section class="block" id="labs">
+            <h2>Labs</h2>
+            <Labs compact />
+            <a class="textlink" href="/lab/">
+                Open labs →
+            </a>
+        </section>
+        <section class="block">
+            <h2>Field notes</h2>
+            <Notes compact />
+            <a class="textlink" href="/notes/">
+                All field notes →
+            </a>
+        </section>
+        <section class="block">
+            <h2>Operational history</h2>
+            <Timeline compact />
+            <a class="textlink" href="/work/">
+                Full history & capabilities →
+            </a>
+        </section>
+    </div>
 </MainLayout>
-
 <style>
-    /* Hero Section with Background Portrait */
     .hero {
-        padding: var(--space-8) 0 var(--space-6);
-        position: relative;
-        min-height: 50vh;
-        display: flex;
+        display: grid;
+        grid-template-columns: 56% 44%;
         align-items: center;
-        z-index: 10;
+        padding-top: clamp(40px, 5vw, 90px);
+        isolation: isolate;
     }
-
-    :global(.hero-background .background-portrait) {
-        position: absolute;
-        right: -5%;
-        top: 50%;
-        transform: translateY(-50%);
-        height: 100vh;
-        width: auto;
-        object-fit: contain;
-        opacity: 0.25;
-        image-rendering: pixelated;
-        image-rendering: -moz-crisp-edges;
-        image-rendering: crisp-edges;
-    }
-
-    :global(.hero-background .background-gradient) {
-        display: none;
-    }
-
-    .hero .container {
-        position: relative;
+    .intro,
+    .copy {
+        grid-column: 1;
         z-index: 1;
     }
-
-    .hero-content {
-        max-width: 600px;
+    .intro {
+        align-self: end;
     }
-
-    .hero-badge {
-        display: inline-block;
-        padding: var(--space-2) var(--space-3);
-        border: var(--border-thick) solid var(--border-heavy);
-        background: var(--accent-green);
-        color: var(--text-inverted);
-        margin-bottom: var(--space-3);
-        box-shadow: var(--shadow-brutal-sm);
-    }
-
-    .badge-text {
-        font-family: var(--font-primary);
-        font-size: var(--text-sm);
-        font-weight: var(--font-bold);
-        letter-spacing: var(--tracking-wider);
-    }
-
-    .hero-title {
-        font-family: var(--font-primary);
-        font-size: var(--text-5xl);
-        font-weight: var(--font-bold);
-        line-height: 0.9;
-        letter-spacing: var(--tracking-tight);
-        margin-bottom: var(--space-3);
+    .eyebrow {
+        font: 700 14px var(--font-mono);
+        letter-spacing: 0.09em;
+        color: var(--accent-green);
         text-transform: uppercase;
     }
-
-    .hero-subtitle {
-        font-family: var(--font-mono);
-        font-size: var(--text-base);
-        line-height: var(--leading-relaxed);
-        color: var(--text-secondary);
-        margin-bottom: var(--space-3);
-        max-width: 500px;
+    .eyebrow::before {
+        content: "✳ ";
+        font-size: 20px;
     }
-
-    .hero-stats {
+    h1 {
+        font-size: min(9.45vw, 128px);
+        letter-spacing: 0;
+        line-height: 0.91;
+        margin: 22px 0 26px;
+    }
+    h1 span {
+        color: var(--signal);
+    }
+    .art {
+        position: relative;
+        grid-column: 2;
+        grid-row: 1/3;
+        align-self: end;
+        aspect-ratio: 1;
+        isolation: isolate;
+        width: 106%;
+        margin-left: -6%;
+    }
+    .sun {
+        position: absolute;
+        inset: 6%;
+        background: var(--signal);
+        border-radius: 50%;
+        z-index: -1;
+    }
+    .sun:before {
+        content: "";
+        position: absolute;
+        inset: -6%;
+        background: repeating-conic-gradient(var(--text-primary) 0deg 0.18deg, transparent 0.18deg 3deg);
+        mask: radial-gradient(closest-side, transparent 96%, black 96% 99%, transparent 99%);
+    }
+    .art :global(canvas) {
+        width: 100%;
+        aspect-ratio: 1;
+    }
+    .art img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: auto;
+        pointer-events: none;
+    }
+    .copy {
+        align-self: start;
+        padding-bottom: clamp(32px, 4vw, 68px);
+    }
+    p {
+        font: 480 clamp(18px, 1.65vw, 24px)/1.38 var(--font-primary);
+        max-width: 42ch;
+        margin-bottom: 12px;
+        color: var(--text-primary);
+        text-wrap: balance;
+    }
+    .actions,
+    .readout {
         display: flex;
-        gap: var(--space-4);
-        margin-bottom: var(--space-3);
-        padding: var(--space-2) 0;
-        border-top: var(--border-thin) solid var(--border-light);
-        border-bottom: var(--border-thin) solid var(--border-light);
-    }
-
-    .stat {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-    }
-
-    .stat-value {
-        font-family: var(--font-primary);
-        font-size: var(--text-2xl);
-        font-weight: var(--font-bold);
-        color: var(--accent-orange);
-    }
-
-    .stat-label {
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        font-weight: var(--font-bold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wider);
-        color: var(--text-tertiary);
-    }
-
-    .hero-cta {
-        display: flex;
-        gap: var(--space-2);
+        align-items: center;
         flex-wrap: wrap;
+        gap: 22px;
     }
-
-    /* Capabilities Compact Section */
-    .capabilities-compact {
-        padding: var(--space-6) 0;
-        position: relative;
-        z-index: 10;
+    .actions {
+        margin-top: 30px;
     }
-
-    .capabilities-row {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: var(--space-2);
+    .readout {
+        background: var(--text-primary);
+        justify-content: space-between;
+        padding: 4px 2.5%;
+        color: var(--bg-primary);
     }
-
-    .cap-item {
-        text-align: center;
-        padding: var(--space-2) var(--space-1);
-    }
-
-    .cap-icon {
-        font-size: var(--text-xl);
-        color: var(--accent-orange);
-        margin-bottom: var(--space-1);
-    }
-
-    .cap-title {
-        font-family: var(--font-primary);
-        font-size: var(--text-sm);
-        font-weight: var(--font-bold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
-        margin-bottom: var(--space-1);
-        color: var(--text-primary);
-    }
-
-    .cap-desc {
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        line-height: var(--leading-normal);
-        color: var(--text-secondary);
-        margin: 0;
-    }
-
-    /* Current Role Section */
-    .current-role {
-        padding: var(--space-6) 0 var(--space-8);
-        position: relative;
-        z-index: 10;
-    }
-
-    .section-title {
-        font-family: var(--font-primary);
-        font-size: var(--text-xl);
-        font-weight: var(--font-bold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
-        margin-bottom: var(--space-1);
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-    }
-
-    .role-grid {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: var(--space-2);
-        align-items: center;
-    }
-
-    .role-title {
-        font-family: var(--font-primary);
-        font-size: var(--text-2xl);
-        font-weight: var(--font-bold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
-        margin-bottom: 0.25rem;
-        color: var(--text-primary);
-    }
-
-    .role-logo {
-        flex: 0 0 48px;
-        width: 48px;
-        height: 48px;
-        object-fit: contain;
-    }
-
-    .role-heading {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-    }
-
-    .role-heading > div {
-        min-width: 0;
-    }
-
-    .role-company {
-        font-family: var(--font-primary);
-        font-size: var(--text-xl);
-        font-weight: var(--font-semibold);
-        color: var(--accent-blue);
-        margin-bottom: 0.25rem;
-    }
-
-    .role-period {
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        color: var(--text-tertiary);
-        margin-bottom: var(--space-2);
-    }
-
-    .role-desc {
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        line-height: var(--leading-normal);
-        color: var(--text-secondary);
-        margin: 0;
-    }
-
-    .role-actions {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-    }
-
-    /* Responsive */
-    /* Large tablets and small desktops - 2 columns */
-    @media (max-width: 1200px) {
-        :global(.hero-background .background-portrait) {
-            height: 95vh;
-            opacity: 0.23;
-            right: -8%;
-        }
-
-        .capabilities-row {
-            grid-template-columns: repeat(2, 1fr);
-            gap: var(--space-3);
-        }
-
-        .cap-item {
-            padding: var(--space-2);
-        }
-
-        .cap-title {
-            font-size: var(--text-base);
-        }
-
-        .cap-desc {
-            font-size: var(--text-sm);
-        }
-
-        .capabilities-compact {
-            padding: var(--space-4) 0;
-        }
-    }
-
-    /* Tablets - restore spacing and sizing */
-    @media (max-width: 1024px) {
-        .hero {
-            padding: var(--space-6) 0 var(--space-4);
-            min-height: 65vh;
-        }
-
-        :global(.hero-background .background-portrait) {
-            height: 85vh;
-            opacity: 0.2;
-            right: -10%;
-        }
-
-        .capabilities-compact {
-            padding: var(--space-4) 0;
-        }
-
-        .current-role {
-            padding: var(--space-4) 0 var(--space-6);
-        }
-
-        .section-title {
-            font-size: var(--text-2xl);
-            margin-bottom: var(--space-2);
-        }
-
-        .role-title {
-            font-size: var(--text-xl);
-        }
-
-        .role-company {
-            font-size: var(--text-base);
-        }
-
-        .role-desc {
-            font-size: var(--text-base);
-            line-height: var(--leading-relaxed);
-        }
-
-        .role-grid {
-            grid-template-columns: 1fr;
-            gap: var(--space-4);
-        }
-
-        .role-actions {
-            flex-direction: row;
-            flex-wrap: wrap;
-        }
-
-        .featured-grid {
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--space-2);
-        }
-
-        .featured-card {
-            padding: var(--space-3) var(--space-2);
-        }
-
-        .featured-name {
-            font-size: var(--text-base);
-        }
-
-        .featured-desc {
-            font-size: var(--text-xs);
-        }
-    }
-
-    /* Small tablets - 1 column with border style */
-    @media (max-width: 768px) {
-        .hero {
-            padding: var(--space-4) 0 var(--space-3);
-            min-height: 50vh;
-        }
-
-        :global(.hero-background .background-portrait) {
-            height: 75vh;
-            opacity: 0.15;
-            right: -15%;
-        }
-
-        .capabilities-row {
-            grid-template-columns: 1fr;
-            gap: var(--space-3);
-        }
-
-        .cap-item {
-            text-align: left;
-            padding: var(--space-2);
-            border-left: var(--border-thick) solid var(--accent-orange);
-        }
-
-        .cap-icon {
-            font-size: var(--text-2xl);
-        }
-
-    }
-
-    /* Featured Projects Section */
-    .featured-projects {
-        padding: var(--space-6) 0 var(--space-8);
-        position: relative;
-        z-index: 10;
-    }
-
-    .featured-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: var(--space-3);
-        margin-bottom: var(--space-4);
-    }
-
-    .featured-card {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        text-align: left;
-        padding: var(--space-4) var(--space-3);
-        background: var(--bg-elevated);
-        border: var(--border-thick) solid var(--border-heavy);
+    .readout > * {
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
         text-decoration: none;
-        transition: all var(--transition-base);
-        position: relative;
+        text-transform: uppercase;
+        font: 600 13px var(--font-mono);
+        padding: 14px 0;
     }
-
-    .featured-card:hover,
-    .featured-card:focus-visible {
-        border-color: var(--accent-blue);
-        transform: translate(-2px, -2px);
-        box-shadow: var(--shadow-brutal-sm);
+    .readout > *:hover {
+        text-decoration: underline;
     }
-
-    .featured-card:focus-visible {
-        outline: var(--border-thick) solid var(--accent-orange);
-        outline-offset: 4px;
+    .readout button:last-child:before {
+        content: "● ";
+        color: var(--signal);
     }
-
-    .featured-heading {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        margin-bottom: var(--space-3);
+    .block {
+        margin-block: clamp(64px, 8vw, 122px);
     }
-
-    .featured-heading > div {
-        min-width: 0;
+    h2 {
+        font: 650 clamp(16px, 1.55vw, 22px) var(--font-mono);
+        letter-spacing: 0.05em;
+        margin-bottom: 32px;
     }
-
-    .featured-logo,
-    .featured-initials {
-        flex: 0 0 48px;
-        width: 48px;
-        height: 48px;
-        object-fit: contain;
+    h2:before {
+        content: "■ ";
+        color: var(--signal);
     }
-
-    .featured-arrow {
-        align-self: flex-end;
-        margin-top: auto;
-        padding-top: var(--space-2);
-        color: var(--accent-blue);
-        font-size: var(--text-xl);
+    .block > .textlink {
+        display: inline-block;
+        margin-top: 26px;
     }
-
-    .featured-initials {
+    .now {
         display: grid;
-        place-items: center;
-        color: var(--text-tertiary);
-        font-family: var(--font-mono);
-        font-size: var(--text-lg);
-        font-weight: var(--font-bold);
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
     }
-
-    .featured-name {
-        font-family: var(--font-primary);
-        font-size: var(--text-lg);
-        font-weight: var(--font-bold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
+    .now a {
+        text-decoration: none;
         color: var(--text-primary);
-        margin-bottom: var(--space-2);
+        font: 650 clamp(20px, 2.1vw, 34px)/1.15 var(--font-primary);
     }
-
-    .featured-lang {
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        font-weight: var(--font-bold);
+    .now a:hover {
+        color: var(--accent-orange);
+    }
+    small {
+        display: block;
+        font: 500 13px var(--font-mono);
         text-transform: uppercase;
-        padding: 2px var(--space-1);
-        margin-bottom: var(--space-2);
-        color: var(--text-inverted);
+        margin-bottom: 10px;
+        color: var(--text-tertiary);
     }
-
-    :global(.lang-tag--swift) {
-        background: var(--accent-orange);
-    }
-
-    :global(.lang-tag--go),
-    :global(.lang-tag--typescript) {
-        background: var(--accent-blue);
-    }
-
-    .featured-desc {
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        line-height: var(--leading-normal);
-        color: var(--text-secondary);
-        margin: 0;
-    }
-
-    .featured-cta {
-        display: flex;
-        gap: var(--space-3);
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    @media (max-width: 768px) {
-        .featured-grid {
-            grid-template-columns: 1fr;
+    @media (max-width: 850px) {
+        .now {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .readout {
+            gap: 8px;
+        }
+        .readout > * {
+            font-size: 11px;
+        }
+        .actions {
+            gap: 14px;
         }
     }
-
-    /* Mobile - smallest screens */
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
         .hero {
-            padding: var(--space-4) 0 var(--space-2);
+            grid-template-columns: 56% 44%;
+            padding-top: 28px;
         }
-
-        :global(.hero-background .background-portrait) {
-            right: -20%;
-            height: 65vh;
-            opacity: 0.12;
+        .art {
+            grid-row: 1;
+            width: 104%;
+            margin-left: -4%;
         }
-
-        :global(.hero-background .background-gradient) {
-            display: block;
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                to right,
-                var(--bg-primary) 0%,
-                var(--bg-primary) 40%,
-                transparent 80%
-            );
-            pointer-events: none;
+        .intro {
+            align-self: center;
         }
-
-        .hero-badge {
-            padding: var(--space-1) var(--space-2);
-            border-width: 2px;
-            box-shadow: 2px 2px 0 var(--border-heavy);
+        .copy {
+            grid-column: 1/-1;
+            padding: 24px 0 28px;
         }
-
-        .badge-text {
-            font-size: var(--text-xs);
+        .eyebrow {
+            font-size: clamp(10px, 2.6vw, 13px);
+            letter-spacing: 0.02em;
         }
-
-        .hero-title {
-            font-size: var(--text-4xl);
+        .eyebrow:before {
+            font-size: 13px;
         }
-
-        .hero-stats {
-            gap: var(--space-3);
+        h1 {
+            font-size: 9.4vw;
+            margin: 16px 0 0;
         }
-
-        .stat-value {
-            font-size: var(--text-xl);
+        .actions {
+            margin-top: 22px;
         }
-
-        /* Show only primary CTA on mobile */
-        .hero-cta {
+        .readout {
             justify-content: center;
+            gap: 0 16px;
+            padding: 10px;
         }
-
-        .hero-cta .btn-secondary,
-        .hero-cta .btn-outline {
-            display: none;
+        .readout > * {
+            padding: 6px 0;
+        }
+        .readout button:last-child {
+            min-height: 36px;
+        }
+        .now a {
+            font-size: 19px;
+        }
+        .now {
+            gap: 28px 12px;
+        }
+        .actions a {
+            font-size: 12px;
         }
     }
 </style>

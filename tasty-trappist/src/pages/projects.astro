@@ -1,281 +1,55 @@
 ---
-// Projects Page - Active Deployments Log
 import MainLayout from "../layouts/MainLayout.astro";
-import TechnicalCard from "../components/TechnicalCard.astro";
-import TechnicalHeader from "../components/TechnicalHeader.astro";
-import TechnicalDivider from "../components/TechnicalDivider.astro";
+import ProjectFeature from "../components/ProjectFeature.astro";
 import { projectDefs } from "../data/projects";
-
-// Fetch live star counts + pushed dates from GitHub API at build time
-const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const ghToken = import.meta.env.PUBLIC_GITHUB_TOKEN || "";
-
-const projects = await Promise.all(
-  projectDefs.map(async (p) => {
-    try {
-      const headers: Record<string, string> = {
-        "User-Agent": "samanthamyers-portfolio/1.0",
-        Accept: "application/vnd.github+json",
-      };
-      if (ghToken) headers.Authorization = `Bearer ${ghToken}`;
-      const res = await fetch(`https://api.github.com/repos/thesammykins/${p.repo}`, { headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const d = new Date(data.pushed_at);
-      return {
-        ...p,
-        stars: data.stargazers_count,
-        url: data.html_url,
-        updated: `${mon[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
-      };
-    } catch {
-      return {
-        ...p,
-        stars: null,
-        url: `https://github.com/thesammykins/${p.repo}`,
-        updated: "—",
-      };
-    }
-  })
-);
-
-const languages = [...new Set(projects.map((p) => p.language))];
 ---
 
 <MainLayout
-  title="Projects"
-  description="Active Deployments Log — public projects, tools, and experiments from the field."
+    title="Projects"
+    description="Play a puzzle and try sample controls for my Mac apps, browser tools and terminal projects."
 >
-  <!-- Technical Header -->
-  <div class="container">
-    <TechnicalHeader sector="GITHUB" status="OPERATIONAL" showTimestamp={true} />
-  </div>
-
-  <!-- Page Header -->
-  <section class="page-header" aria-labelledby="page-heading">
-    <div class="container">
-      <div class="header-content">
-        <span class="header-label">ACTIVE DEPLOYMENTS</span>
-        <h1 id="page-heading" class="page-title">PROJECTS LOG</h1>
-        <p class="header-description">
-          Public tools, experiments, and side-projects built across {languages.join(", ")}.
-        </p>
-      </div>
+    <div class="container work">
+        <h1>
+            Projects<span>.</span>
+        </h1>
+        <nav aria-label="Jump to project">
+            {projectDefs.map((project) => (
+                <a href={`#${project.slug}`}>{project.name} ↓</a>
+            ))}
+        </nav>
+        {projectDefs.map((project) => (
+            <div class="entry" id={project.slug}>
+                <ProjectFeature project={project} />
+            </div>
+        ))}
     </div>
-  </section>
-
-  <div class="container">
-    <TechnicalDivider label="CURRENT DEPLOYMENTS" variant="thick" />
-  </div>
-
-  <!-- Projects Grid -->
-  <section class="projects-section" aria-label="Project cards">
-    <div class="container">
-      <div class="projects-grid">
-        {
-          projects.map((project) => (
-            <TechnicalCard
-              title={project.name}
-              headingLevel={2}
-              subtitle={`${project.language}  |  \u2B50 ${project.stars != null ? project.stars : "—"}`}
-              meta={`PUSHED: ${project.updated}`}
-              showCorners={true}
-              logo={project.logo}
-              initials={project.initials}
-            >
-              <p class="project-description">{project.description}</p>
-
-              <div slot="footer">
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="github-link"
-                  aria-label={`View ${project.name} on GitHub (opens in new tab)`}
-                >
-                  VIEW ON GITHUB &rarr;
-                </a>
-              </div>
-            </TechnicalCard>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Section -->
-  <section class="cta-section" aria-labelledby="cta-heading">
-    <div class="container">
-      <div class="cta-content">
-        <h2 id="cta-heading" class="cta-title">SEE MORE ON GITHUB</h2>
-        <p class="cta-text">
-          Browse the full repository list, including forks, experiments, and
-          works in progress.
-        </p>
-        <a
-          href="https://github.com/thesammykins"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-primary"
-          aria-label="View full GitHub profile (opens in new tab)"
-        >
-          GITHUB PROFILE &rarr;
-        </a>
-      </div>
-    </div>
-  </section>
 </MainLayout>
-
 <style>
-  /* ============================================
-     PAGE HEADER
-     ============================================ */
-  .page-header {
-    padding: var(--space-8) 0 var(--space-6);
-    position: relative;
-    z-index: 10;
-  }
-
-  .header-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: var(--font-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wider);
-    color: var(--accent-orange);
-    display: block;
-    margin-bottom: var(--space-2);
-  }
-
-  .header-description {
-    font-family: var(--font-mono);
-    font-size: var(--text-lg);
-    line-height: var(--leading-relaxed);
-    color: var(--text-secondary);
-    max-width: 650px;
-  }
-
-  /* ============================================
-     PROJECTS GRID
-     ============================================ */
-  .projects-section {
-    padding: var(--space-8) 0;
-    position: relative;
-    z-index: 10;
-  }
-
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-
-  .project-description {
-    font-family: var(--font-mono);
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-    color: var(--text-secondary);
-    margin: 0;
-  }
-
-  /* ============================================
-     GITHUB LINK
-     ============================================ */
-  :global(.github-link) {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: var(--font-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--accent-blue);
-    text-decoration: none;
-    padding: var(--space-1) var(--space-2);
-    border: var(--border-medium) solid var(--accent-blue);
-    transition: all var(--transition-fast);
-    margin-left: auto;
-  }
-
-  :global(.github-link:hover) {
-    background: var(--accent-blue);
-    color: var(--text-inverted);
-    transform: translate(-2px, -2px);
-  }
-
-  :global(.github-link:focus-visible) {
-    outline: var(--border-thick) solid var(--accent-orange);
-    outline-offset: 2px;
-  }
-
-  /* ============================================
-     CTA SECTION
-     ============================================ */
-  .cta-section {
-    padding: var(--space-8) 0 var(--space-12);
-    position: relative;
-    z-index: 10;
-  }
-
-  .cta-content {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  .cta-title {
-    font-family: var(--font-primary);
-    font-size: var(--text-3xl);
-    font-weight: var(--font-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--text-primary);
-    margin-bottom: var(--space-3);
-  }
-
-  .cta-text {
-    font-family: var(--font-mono);
-    font-size: var(--text-base);
-    color: var(--text-secondary);
-    margin-bottom: var(--space-6);
-  }
-
-  /* ============================================
-     ACCESSIBILITY & FOCUS
-     ============================================ */
-  :global(.btn:focus-visible),
-  :global(.github-link:focus-visible) {
-    outline: var(--border-thick) solid var(--accent-orange);
-    outline-offset: 2px;
-  }
-
-  /* ============================================
-     REDUCED MOTION
-     ============================================ */
-  @media (prefers-reduced-motion: reduce) {
-    :global(.github-link) {
-      transition: none;
+    .work {
+        padding-block: var(--space-8);
     }
-  }
-
-  /* ============================================
-     RESPONSIVE
-     ============================================ */
-  @media (max-width: 768px) {
-    .header-description {
-      font-size: var(--text-base);
+    h1 {
+        font-size: clamp(3rem, 9vw, 116px);
+        line-height: 0.95;
+        letter-spacing: 0;
     }
-
-    .projects-grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-3);
+    span,
+    a:hover {
+        color: var(--accent-orange);
     }
-
-    .cta-title {
-      font-size: var(--text-2xl);
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
     }
-
-    /* Let github link take natural width on single-col */
-    :global(.github-link) {
-      margin-left: 0;
+    a {
+        color: inherit;
+        text-decoration: none;
+        font: var(--text-sm) var(--font-mono);
+        text-transform: uppercase;
     }
-  }
+    .entry {
+        padding-block: clamp(2.5rem, 6vw, 6rem);
+        scroll-margin-top: var(--space-12);
+    }
 </style>

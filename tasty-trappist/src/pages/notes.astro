@@ -1,0 +1,24 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Notes from "../components/Notes.astro";
+---
+
+<MainLayout title="Field notes" description="Writing on IT, AI, work and life from the Sammykins blog.">
+    <div class="container chapter">
+        <h1>Field notes</h1>
+        <a class="textlink" href="https://blog.sammykins.au/posts/">
+            Blog archive ↗
+        </a>{" "}
+        <a class="textlink" href="https://blog.sammykins.au/feed.xml" data-astro-reload>
+            RSS ↗
+        </a>
+        <section>
+            <Notes />
+        </section>
+    </div>
+</MainLayout>
+<style>
+    section {
+        margin-top: 40px;
+    }
+</style>

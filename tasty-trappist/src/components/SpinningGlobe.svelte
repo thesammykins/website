@@ -261,8 +261,6 @@
             const dpr = window.devicePixelRatio || 1;
             canvas.width = GLOBE_SIZE * dpr;
             canvas.height = GLOBE_SIZE * dpr;
-            canvas.style.width = `${GLOBE_SIZE}px`;
-            canvas.style.height = `${GLOBE_SIZE}px`;
 
             if (ctx) {
                 ctx.scale(dpr, dpr);

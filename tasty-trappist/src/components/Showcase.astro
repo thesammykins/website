@@ -1,0 +1,76 @@
+---
+import { projectDefs } from "../data/projects";
+import ProjectFeature from "./ProjectFeature.astro";
+const selected = projectDefs.slice(0, 3);
+---
+
+<project-showcase>
+    <div role="group" aria-label="Selected projects">
+        {selected.map((project, i) => (
+            <button type="button" aria-pressed={i === 0}>
+                {project.name}
+            </button>
+        ))}
+        <a href="/projects/">All projects →</a>
+    </div>
+    {selected.map((project, i) => (
+        <div data-project hidden={i !== 0}>
+            <ProjectFeature project={project} home />
+        </div>
+    ))}
+</project-showcase>
+<script>
+    customElements.define(
+        "project-showcase",
+        class extends HTMLElement {
+            connectedCallback() {
+                const buttons = this.querySelectorAll('[role="group"] > button');
+                const panels = this.querySelectorAll<HTMLElement>("[data-project]");
+                buttons.forEach((button, index) => {
+                    button.addEventListener("click", () => {
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                        panels.forEach((panel, i) => (panel.hidden = i !== index));
+                    });
+                });
+            }
+        },
+    );
+</script>
+<style>
+    project-showcase {
+        display: block;
+    }
+    [role="group"] {
+        display: flex;
+        gap: var(--space-1) var(--space-3);
+        flex-wrap: wrap;
+        margin-bottom: var(--space-4);
+        align-items: center;
+    }
+    button,
+    a {
+        padding: var(--space-1) 0;
+        background: none;
+        border: none;
+        font: var(--text-sm)/1.5 var(--font-mono);
+        text-transform: uppercase;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    button[aria-pressed="true"] {
+        box-shadow: 0 var(--border-thick) var(--accent-orange);
+    }
+    button:hover,
+    a:hover {
+        color: var(--accent-orange);
+    }
+    a {
+        margin-left: auto;
+    }
+    @media (max-width: 650px) {
+        a {
+            margin-left: 0;
+        }
+    }
+</style>

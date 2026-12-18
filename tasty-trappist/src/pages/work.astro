@@ -1,0 +1,122 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Timeline from "../components/Timeline.astro";
+import { capabilities, certification, education, employers } from "../data/career";
+---
+
+<MainLayout
+    title="Work"
+    description="Samantha Myers’ work in IT support, corporate engineering and service desk leadership since 2011."
+>
+    <div class="container work">
+        <header>
+            <h1>Work</h1>
+            <nav aria-label="Work links">
+                <a href="#capabilities">Capabilities ↓</a>
+                <a href="/resume/" data-astro-reload>
+                    Printable résumé ↗
+                </a>
+                <a href="/profile.json" data-astro-reload>
+                    Profile.json ↗
+                </a>
+            </nav>
+        </header>
+        <section id="experience">
+            <h2 class="label">
+                {employers.length} employers · {employers.flatMap((e) => e.roles).length} roles · Since 2011
+            </h2>
+            <Timeline />
+        </section>
+        <section id="capabilities">
+            <h2>Capabilities</h2>
+            <div class="examples">
+                {capabilities.map(({ name, example, href, evidence }) => (
+                    <div>
+                        <h3>{name}</h3>
+                        <p>{example}</p>
+                        <a href={href} data-astro-reload>
+                            {evidence} {href.startsWith("/") ? "↑" : "↗"}
+                        </a>
+                    </div>
+                ))}
+            </div>
+        </section>
+        <section id="credentials">
+            <h2>Credentials</h2>
+            <div class="examples">
+                <div>
+                    <h3>{certification.title}</h3>
+                    <p>
+                        Issued by {certification.issuer} · {certification.date}
+                    </p>
+                    <span class="label">ID {certification.id}</span>
+                </div>
+                <div>
+                    <h3>{education.school}</h3>
+                    <p>
+                        {education.level} · {education.period}
+                    </p>
+                </div>
+            </div>
+        </section>
+        <a href="/contact/">Get in touch →</a>
+    </div>
+</MainLayout>
+
+<style>
+    .work {
+        position: relative;
+        z-index: 2;
+        padding-block: var(--spacing-section);
+        font-family: var(--font-primary);
+    }
+    header,
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-2) var(--space-4);
+    }
+    header {
+        justify-content: space-between;
+    }
+    h1 {
+        font-size: clamp(3rem, 9vw, 116px);
+        letter-spacing: 0;
+        margin: 0;
+        line-height: 1;
+    }
+    section {
+        margin-block: var(--spacing-section);
+        scroll-margin-top: var(--space-16);
+    }
+    h2 {
+        font-size: clamp(1.9rem, 7vw, 5rem);
+        letter-spacing: 0;
+        margin-bottom: var(--space-6);
+    }
+    .label,
+    a {
+        font: 500 var(--text-sm)/1.5 var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-wide);
+    }
+    .label {
+        color: var(--text-tertiary);
+        margin-bottom: var(--space-3);
+    }
+    .examples {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+        gap: var(--space-6);
+    }
+    h3 {
+        font-size: var(--text-2xl);
+        margin-bottom: var(--space-1);
+    }
+    p {
+        font-size: var(--text-lg);
+        margin-bottom: var(--space-2);
+        max-width: 36ch;
+    }
+</style>

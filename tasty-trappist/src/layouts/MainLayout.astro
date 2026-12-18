@@ -25,13 +25,10 @@ const {
     statusBarItems = [
         "FIELD TESTED IN ADELAIDE, AU",
         "OPERATIONAL IN MELBOURNE, AU",
-        "SYSTEMS OPERATIONAL",
         employment.availableForDeployment ? "AVAILABLE FOR OPPORTUNITIES" : `${employment.currentRole.title} AT ${employment.currentRole.company.toUpperCase()}`,
-        "CORPORATE ENGINEERING",
-        "ENGINEERING LEADERSHIP",
-        "IT SUPPORT",
-        "AI EVANGELISM",
-        "CONTACT FOR INQUIRIES",
+        "BUILDING PASTIMERY FOR IPAD",
+        "EXPLORING ON-DEVICE AI",
+        "DOES SUPPORT GOOD®",
     ],
 } = Astro.props;
 
@@ -203,6 +200,8 @@ const fullTitle = `${title} | Samantha Myers`;
         <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
         <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent-readable profile" />
+        <link rel="alternate" type="application/json" href="/profile.json" title="Profile and projects" />
+        <link rel="alternate" type="application/rss+xml" href="https://blog.sammykins.au/feed.xml" title="Field Notes" />
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary_large_image" />
@@ -222,13 +221,12 @@ const fullTitle = `${title} | Samantha Myers`;
 
         <!-- Snapshot only this region so the header stays live during navigation. -->
         <div class="page-content">
-            <GridPattern opacity={0.3} gridSize={40} animate={true} transition:persist="grid" />
+            <GridPattern opacity={0.15} gridSize={40} animate={false} transition:persist="grid" />
             <div aria-hidden="true"><slot name="page-background" /></div>
             <main id="main-content" class="main-content" tabindex="-1">
                 <slot />
             </main>
             <Footer />
-            {showStatusBar && <StatusBar position="bottom" items={statusBarItems} />}
         </div>
     </body>
 </html>
@@ -236,7 +234,7 @@ const fullTitle = `${title} | Samantha Myers`;
 <style>
     :global(html) {
         /* Globe, nav spacing, ticker and a gap above focused content. */
-        scroll-padding-top: calc(64px + var(--space-4) + var(--border-thick) + var(--space-6) + var(--space-2));
+        scroll-padding-top: 112px;
         view-transition-name: none;
     }
 

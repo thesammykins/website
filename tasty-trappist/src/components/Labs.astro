@@ -1,0 +1,277 @@
+---
+const { compact = false } = Astro.props;
+const Heading = compact ? "h3" : "h2";
+---
+
+<div class:list={["bench", { compact }]}>
+    <pixel-press id="pixel-press">
+        <Heading>Pixel press</Heading>
+        <p>See how few pixels it takes to recognise me.</p>
+        <canvas width="768" height="768" role="img" aria-label="Pixel portrait of Samantha Myers"></canvas>
+        <label>
+            Grid <input type="range" min="6" max="80" value="32" />
+            <output>32 × 32</output>
+        </label>
+        <div class="tools">
+            <select aria-label="Portrait palette">
+                <option>Mint</option>
+                <option>Sunset</option>
+                <option>Mono</option>
+                <option>Original</option>
+            </select>
+            <button type="button" disabled>
+                Save PNG ↓
+            </button>
+        </div>
+    </pixel-press>
+    <lab-globe id="globe-explorer">
+        <Heading>Globe explorer</Heading>
+        <p>Drag to spin the globe. Find my two cities.</p>
+        <canvas
+            width="768"
+            height="768"
+            role="img"
+            aria-label="Globe with Adelaide and Melbourne marked"
+        ></canvas>
+        <label>
+            Longitude <input type="range" min="-180" max="180" value="145" />
+            <output>145°E</output>
+        </label>
+        <label>
+            Latitude <input type="range" min="-90" max="90" value="-38" />
+            <output>38°S</output>
+        </label>
+        <div class="tools">
+            <button type="button">Adelaide</button>
+            <button type="button">Melbourne</button>
+        </div>
+    </lab-globe>
+</div>
+
+<script>
+    import { borders } from "./labGeography";
+
+    customElements.define(
+        "pixel-press",
+        class extends HTMLElement {
+            connectedCallback() {
+                const canvas = this.querySelector("canvas")!;
+                const ctx = canvas.getContext("2d")!;
+                const size = this.querySelector("input")!;
+                const palette = this.querySelector("select")!;
+                const output = this.querySelector("output")!;
+                const save = this.querySelector("button")!;
+                const photo = new Image();
+                const sample = document.createElement("canvas");
+                const brush = sample.getContext("2d", { willReadFrequently: true })!;
+                function render() {
+                    const n = size.valueAsNumber;
+                    output.value = `${n} × ${n}`;
+                    sample.width = sample.height = n;
+                    brush.drawImage(photo, 0, 0, n, n);
+                    const pixels = brush.getImageData(0, 0, n, n);
+                    const rgb = pixels.data;
+                    for (let i = 0; i < rgb.length; i += 4) {
+                        const luma = rgb[i] * 0.3 + rgb[i + 1] * 0.6 + rgb[i + 2] * 0.1;
+                        const t = Math.round(luma / 36) / 6;
+                        if (palette.value === "Mint") rgb.set([170 * t * t, 255 * t, 233 * t], i);
+                        if (palette.value === "Sunset") rgb.set([390 * t, 200 * t * t, 80 + 70 * t], i);
+                        if (palette.value === "Mono") rgb.set([luma, luma, luma], i);
+                    }
+                    brush.putImageData(pixels, 0, 0);
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(sample, 0, 0, canvas.width, canvas.height);
+                }
+                photo.onload = () => {
+                    render();
+                    size.oninput = palette.onchange = render;
+                    save.disabled = false;
+                };
+                photo.src = "/hero-home.webp";
+                save.onclick = () => {
+                    const download = document.createElement("a");
+                    download.download = `sammy-${palette.value}-${size.value}.png`;
+                    download.href = canvas.toDataURL();
+                    download.click();
+                };
+            }
+        },
+    );
+
+    customElements.define(
+        "lab-globe",
+        class extends HTMLElement {
+            async connectedCallback() {
+                const canvas = this.querySelector("canvas")!;
+                const ctx = canvas.getContext("2d")!;
+                const [lon, lat] = this.querySelectorAll("input");
+                const [east, north] = this.querySelectorAll("output");
+                const lines = await borders().catch(() => null);
+                if (!lines) {
+                    this.querySelector("p")!.textContent = "Map unavailable. Reload to try again.";
+                    return;
+                }
+                const cities = [
+                    [138.6007, -34.9285],
+                    [144.9631, -37.8136],
+                ];
+                const rad = Math.PI / 180;
+                const radius = canvas.width / 2 - 6;
+                ctx.setTransform(1, 0, 0, 1, canvas.width / 2, canvas.height / 2);
+                function draw() {
+                    const x = lon.valueAsNumber,
+                        y = lat.valueAsNumber;
+                    east.value = `${Math.abs(x)}°${x < 0 ? "W" : "E"}`;
+                    north.value = `${Math.abs(y)}°${y < 0 ? "S" : "N"}`;
+                    const sin = Math.sin(y * rad),
+                        cos = Math.cos(y * rad);
+                    // Orthographic projection: discard points behind the horizon.
+                    function project(a: number, b: number) {
+                        const delta = (a - x) * rad;
+                        const front = Math.cos(b * rad) * Math.cos(delta);
+                        const up = Math.sin(b * rad);
+                        if (front * cos + up * sin < 0) return null;
+                        return [
+                            radius * Math.cos(b * rad) * Math.sin(delta),
+                            radius * (front * sin - up * cos),
+                        ];
+                    }
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+                    ctx.fillStyle = "#082729";
+                    ctx.fill();
+                    ctx.beginPath();
+                    for (const line of lines!) {
+                        let drawing = false;
+                        for (const [a, b] of line) {
+                            const pt = project(a, b);
+                            if (pt && drawing) ctx.lineTo(pt[0], pt[1]);
+                            else if (pt) ctx.moveTo(pt[0], pt[1]);
+                            drawing = !!pt;
+                        }
+                    }
+                    ctx.strokeStyle = "#a4ffe5";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    for (const [a, b] of cities) {
+                        const pt = project(a, b);
+                        if (!pt) continue;
+                        ctx.fillStyle = "#ff815c";
+                        ctx.fillRect(pt[0] - 9, pt[1] - 9, 18, 18);
+                    }
+                }
+                lon.oninput = lat.oninput = draw;
+                this.querySelectorAll("button").forEach((button, i) => {
+                    button.onclick = () => {
+                        lon.valueAsNumber = Math.round(cities[i][0]);
+                        lat.valueAsNumber = Math.round(cities[i][1]);
+                        draw();
+                    };
+                });
+                canvas.onpointerdown = (event) => {
+                    canvas.setPointerCapture(event.pointerId);
+                    const scale = 180 / canvas.clientWidth;
+                    const x = lon.valueAsNumber,
+                        y = lat.valueAsNumber;
+                    canvas.onpointermove = (move) => {
+                        if (!canvas.hasPointerCapture(move.pointerId)) return;
+                        const degrees = x + (event.clientX - move.clientX) * scale;
+                        lon.valueAsNumber = ((((degrees + 180) % 360) + 360) % 360) - 180;
+                        lat.valueAsNumber = y + (move.clientY - event.clientY) * scale;
+                        draw();
+                    };
+                };
+                draw();
+            }
+        },
+    );
+</script>
+
+<style>
+    .bench {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-8);
+    }
+    .compact canvas {
+        max-width: 230px;
+    }
+    h2,
+    h3 {
+        font-size: clamp(1.65rem, 4vw, 2.7rem);
+        margin: var(--space-1) 0;
+    }
+    p {
+        font-size: var(--text-sm);
+    }
+    span,
+    label,
+    button,
+    select {
+        font: 600 var(--text-sm) var(--font-mono);
+        text-transform: uppercase;
+    }
+    span {
+        color: var(--accent-blue);
+    }
+    canvas {
+        display: block;
+        width: min(100%, 320px);
+        height: auto;
+        margin: var(--space-3) auto;
+    }
+    lab-globe canvas {
+        touch-action: none;
+        cursor: grab;
+        border-radius: 50%;
+    }
+    lab-globe canvas:active {
+        cursor: grabbing;
+    }
+    label,
+    .tools {
+        display: flex;
+        gap: var(--space-2);
+        align-items: center;
+        min-height: 40px;
+    }
+    input {
+        accent-color: var(--text-primary);
+        min-width: 0;
+        flex: 1;
+        cursor: pointer;
+    }
+    output {
+        min-width: 5ch;
+        text-align: right;
+    }
+    .tools {
+        flex-wrap: wrap;
+        margin-top: var(--space-2);
+    }
+    button,
+    select {
+        padding: var(--space-1) var(--space-2);
+        min-height: 44px;
+        border: none;
+        cursor: pointer;
+    }
+    select {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+    }
+    button {
+        background: var(--text-primary);
+        color: var(--text-inverted);
+    }
+    button:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+    @media (max-width: 740px) {
+        .bench {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

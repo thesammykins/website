@@ -1,0 +1,45 @@
+---
+import { notes } from "../data/notesFeed";
+const { compact = false } = Astro.props;
+---
+
+{notes.slice(0, compact ? 3 : undefined).map((note) => (
+    <a href={note.url}>
+        <time datetime={note.date}>{note.date}</time>
+        <span>
+            {note.title}
+            {note.author !== "Samantha" && <small> / {note.author}</small>}
+        </span>
+        ↗
+    </a>
+))}
+<style>
+    a {
+        display: grid;
+        grid-template-columns: 13rem 1fr auto;
+        align-items: baseline;
+        gap: 24px;
+        padding: 16px 0;
+        font: 600 clamp(22px, 3vw, 40px)/1.2 var(--font-primary);
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+    a:hover {
+        color: var(--accent-orange);
+    }
+    time,
+    small {
+        color: var(--text-tertiary);
+        font: 500 14px var(--font-mono);
+        text-transform: uppercase;
+    }
+    @media (max-width: 760px) {
+        a {
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+        time {
+            grid-column: 1/-1;
+        }
+    }
+</style>

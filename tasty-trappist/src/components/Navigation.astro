@@ -1,584 +1,355 @@
 ---
-// Navigation Component - Military-style top navigation
 import SpinningGlobe from "./SpinningGlobe.svelte";
-import { apps } from "../data/apps";
-
-const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
-
-const navLinks = [
-    { href: "/", label: "HOME" },
-    { href: "/about", label: "ABOUT" },
-    { href: "/experience", label: "EXPERIENCE" },
-    { href: "/skills", label: "SKILLS" },
-    { href: "/projects", label: "PROJECTS" },
+import Atlas from "./Atlas.astro";
+const links = [
+    ["Home", "/"],
+    ["About", "/about/"],
+    ["Work", "/work/"],
+    ["Projects", "/projects/"],
+    ["Field notes", "/notes/"],
+    ["Labs", "/lab/"],
+    ["Contact", "/contact/"],
 ];
-// APPS stays highlighted on every page of every app it lists.
-const appPaths = apps.map((app) => app.href);
-const inApps = appPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
 ---
 
-<nav class="main-nav" aria-label="Primary">
-    <div class="container nav-container">
-        <a href="/" class="nav-logo" aria-label="Samantha Myers — Home">
-            <div class="logo-icon">
-                <SpinningGlobe client:idle={{ timeout: 500 }} />
-            </div>
-            <span class="logo-text">SAMANTHA MYERS</span>
-        </a>
-
-        <button
-            class="mobile-menu-toggle"
-            aria-label="Open menu"
-            aria-expanded="false"
-            aria-controls="primary-links"
-        >
-            <span class="hamburger"></span>
-            <span class="hamburger"></span>
-            <span class="hamburger"></span>
+<nav aria-label="Primary">
+    <div class="container bar">
+        <button data-panel="atlas" aria-label="Open work atlas" title="Work atlas">
+            <SpinningGlobe client:load />
         </button>
-
-        <div class="nav-links" id="primary-links">
-            {
-                navLinks.map((link) => (
-                    <a
-                        href={link.href}
-                        class={`nav-link ${currentPath === link.href ? "nav-link--active" : ""}`}
-                        aria-current={currentPath === link.href ? "page" : undefined}
-                    >
-                        {link.label}
-                    </a>
-                ))
-            }
-            <div class="nav-menu">
-                <button
-                    class={`nav-link submenu-toggle ${inApps ? "nav-link--active" : ""}`}
-                    aria-expanded="false"
-                    aria-controls="apps-menu"
-                    data-section={appPaths.join(" ")}
-                >
-                    APPS <span aria-hidden="true">▾</span>
-                </button>
-                <ul class="submenu" id="apps-menu">
-                    {
-                        apps.map((app) => (
-                            <li>
-                                <a href={app.href} class="nav-sublink" data-astro-reload aria-current={currentPath === app.href ? "page" : undefined}>
-                                    {app.name}
-                                </a>
-                            </li>
-                        ))
-                    }
-                </ul>
-            </div>
-            <button class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
-                <span class="theme-icon theme-icon--light">☀</span>
-                <span class="theme-icon theme-icon--dark">☾</span>
-            </button>
-            <a href="/contact" class="nav-cta" aria-current={currentPath === "/contact" ? "page" : undefined}>CONTACT</a>
+        <a href="/" class="brand">
+            Samantha Myers
+        </a>
+        <div id="routes">
+            {links.map(([text, href]) => (
+                <a href={href}>{text}</a>
+            ))}
         </div>
+        <button data-panel="commands" aria-label="Command palette" title="Commands (Ctrl or ⌘ K)">
+            ⌘K
+        </button>
+        <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">
+            ◐
+        </button>
+        <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="routes">
+            ☰
+        </button>
     </div>
 </nav>
-
+<dialog id="atlas" aria-labelledby="atlas-title">
+    <form method="dialog">
+        <button aria-label="Close atlas">×</button>
+    </form>
+    <Atlas />
+</dialog>
+<dialog id="system" aria-labelledby="sys-title">
+    <form method="dialog">
+        <button aria-label="Close system information">×</button>
+    </form>
+    <h2 id="sys-title">System information</h2>
+    <dl>
+        {[
+            ["Framework", "Astro + Svelte"],
+            ["Hosting", "GitHub Pages"],
+            ["Build (UTC)", new Date().toISOString().slice(0, 16).replace("T", " ")],
+            ["Location", "Melbourne, AU"],
+        ].map(([k, v]) => (
+            <>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+            </>
+        ))}
+        <dt>Local time</dt>
+        <dd data-clock></dd>
+    </dl>
+    <a href="/profile.json" data-astro-reload>
+        Profile JSON ↗
+    </a>
+</dialog>
+<dialog id="commands" aria-label="Commands">
+    <form method="dialog">
+        <button aria-label="Close commands">×</button>
+    </form>
+    <input autofocus type="search" aria-label="Find a command" placeholder="Find a command" />
+    <div id="actions">
+        {links.map(([text, href]) => (
+            <a href={href}>Open {text}</a>
+        ))}
+        <a href="/resume/" data-astro-reload>
+            Print / Save résumé
+        </a>
+        <button data-copy>Copy email</button>
+        <button id="switch">Toggle dark mode</button>
+        <button data-panel="atlas">Work atlas</button>
+        <button data-panel="system">System information</button>
+        <a href="https://github.com/thesammykins">Visit GitHub ↗</a>
+    </div>
+    <output hidden>No matching commands</output>
+</dialog>
 <script>
-    const nav = document.querySelector<HTMLElement>(".main-nav")!;
-    const toggle = nav.querySelector<HTMLButtonElement>(".mobile-menu-toggle")!;
-    const links = nav.querySelector<HTMLElement>(".nav-links")!;
-    const mobile = window.matchMedia("(max-width: 1199px)");
-    const theme = nav.querySelector<HTMLButtonElement>(".theme-toggle")!;
-    const menu = nav.querySelector<HTMLElement>(".nav-menu")!;
-    const submenuToggle = menu.querySelector<HTMLButtonElement>(".submenu-toggle")!;
-    // CSS can blur a newly hidden control before the media-query event fires.
-    let lastFocused: EventTarget | null = null;
-    document.addEventListener("focusin", (event) => { lastFocused = event.target; });
-
-    function save(key: string, value: string) {
-        // Preferences still work in this document when browser storage is blocked.
-        try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ }
+    import { person } from "../data/career";
+    const menu = document.querySelector<HTMLButtonElement>("#menu")!;
+    const routes = document.querySelector<HTMLElement>("#routes")!;
+    const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+    const commands = document.querySelector<HTMLDialogElement>("#commands")!;
+    const input = commands.querySelector("input")!;
+    const actions = [...commands.querySelectorAll<HTMLElement>("#actions > *")];
+    function showMenu(open: boolean) {
+        menu.setAttribute("aria-expanded", String(open));
+        routes.classList.toggle("open", open);
+        menu.textContent = open ? "×" : "☰";
     }
-    function setOpen(open: boolean) {
-        toggle.setAttribute("aria-expanded", String(open));
-        toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        links.classList.toggle("nav-links--open", open);
-        links.inert = mobile.matches && !open;
-    }
-    document.addEventListener("astro:before-preparation", () => {
-        if (mobile.matches && links.contains(document.activeElement)) toggle.focus();
-        setOpen(false);
-    });
-    document.addEventListener("astro:after-swap", () => {
-        const path = location.pathname.replace(/\/$/, "") || "/";
-        nav.querySelectorAll<HTMLAnchorElement>("a.nav-link, .nav-cta, .nav-sublink").forEach((link) => {
-            const active = new URL(link.href).pathname === path;
-            link.classList.toggle("nav-link--active", active && link.classList.contains("nav-link"));
-            if (active) link.setAttribute("aria-current", "page");
+    function updateNav() {
+        for (const link of routes.querySelectorAll("a")) {
+            if (
+                link.pathname === location.pathname ||
+                (link.pathname !== "/" && location.pathname.startsWith(link.pathname))
+            )
+                link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
-        });
-        const section = submenuToggle.dataset.section!.split(" ").some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
-        submenuToggle.classList.toggle("nav-link--active", section);
-    });
-    // Native snapshot capture briefly suppresses hit testing, retargeting clicks to
-    // <html>. Recover header links only in that window so rapid clicks aren't lost.
-    document.addEventListener("click", (event) => {
-        if (event.target !== document.documentElement || !document.activeViewTransition || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const link = [...nav.querySelectorAll<HTMLAnchorElement>("a")].find((link) => {
-            if (link.closest("[inert]")) return false;
-            const box = link.getBoundingClientRect();
-            return event.clientX >= box.left && event.clientX < box.right && event.clientY >= box.top && event.clientY < box.bottom;
-        });
-        if (link) {
-            event.preventDefault();
-            link.click();
         }
-    });
-    // APPS menu: a mouse opens it on hover; a tap or keyboard press pins it
-    // open until Escape, an outside click or navigation.
-    let pinned = false;
-    function setSubmenu(open: boolean, pin = false) {
-        pinned = open && pin;
-        // Drop the panel from the nav's bottom border, whatever the row height.
-        if (open && !mobile.matches) menu.style.setProperty("--submenu-gap", `${nav.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom}px`);
-        submenuToggle.setAttribute("aria-expanded", String(open));
-        menu.classList.toggle("nav-menu--open", open);
+        theme.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
     }
-    submenuToggle.addEventListener("click", () => {
-        const open = submenuToggle.getAttribute("aria-expanded") === "true";
-        setSubmenu(!(open && pinned), true);
-    });
-    menu.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "mouse" && !mobile.matches) setSubmenu(true, pinned);
-    });
-    menu.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "mouse" && !mobile.matches && !pinned) setSubmenu(false);
-    });
-    menu.addEventListener("focusout", (event) => {
-        if (!menu.contains(event.relatedTarget as Node | null)) setSubmenu(false);
-    });
-    menu.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && submenuToggle.getAttribute("aria-expanded") === "true") {
-            event.stopPropagation();
-            setSubmenu(false);
-            submenuToggle.focus();
+    theme.onclick = () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        try {
+            localStorage.setItem("theme", root.dataset.theme);
+        } catch {
+            /* Storage is optional. */
+        }
+        updateNav();
+    };
+    document.querySelector<HTMLButtonElement>("#switch")!.onclick = () => {
+        theme.click();
+        commands.close();
+    };
+    function filter() {
+        for (const item of actions)
+            item.hidden = !item.textContent.toLowerCase().includes(input.value.trim().toLowerCase());
+        commands.querySelector("output")!.hidden = actions.some((item) => !item.hidden);
+    }
+    input.oninput = filter;
+    function openPanel(id: string) {
+        document.querySelector<HTMLDialogElement>("dialog[open]")?.close();
+        input.value = "";
+        filter();
+        const panel = document.getElementById(id);
+        if (panel instanceof HTMLDialogElement) panel.showModal();
+    }
+    document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            showMenu(false);
+            commands.open ? commands.close() : openPanel("commands");
+        }
+        if (e.key === "Escape" && routes.classList.contains("open")) {
+            showMenu(false);
+            menu.focus();
+        }
+        if (!commands.open) return;
+        const visible = actions.filter((a) => !a.hidden);
+        if (e.key === "Enter" && e.target === input) {
+            e.preventDefault();
+            visible[0]?.click();
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const items = [input, ...visible];
+            items[
+                (items.indexOf(document.activeElement as HTMLElement) +
+                    (e.key === "ArrowDown" ? 1 : -1) +
+                    items.length) %
+                    items.length
+            ].focus();
         }
     });
-    document.addEventListener("pointerdown", (event) => {
-        if (!menu.contains(event.target as Node)) setSubmenu(false);
-    });
-    document.addEventListener("astro:before-preparation", () => setSubmenu(false));
-    setOpen(false);
-    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
-    nav.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-            setOpen(false);
-            toggle.focus();
+    document.addEventListener("click", async (e) => {
+        if (!(e.target instanceof Element)) return;
+        showMenu(menu.contains(e.target) && !routes.classList.contains("open"));
+        const target = e.target.closest<HTMLElement>("button,a");
+        if (target?.dataset.panel) openPanel(target.dataset.panel);
+        if (target?.matches("dialog a")) target.closest("dialog")?.close();
+        if (target?.hasAttribute("data-copy")) {
+            const label = target.textContent;
+            try {
+                await navigator.clipboard.writeText(person.email);
+                target.textContent = "Copied ✓";
+            } catch {
+                target.textContent = person.email;
+                return;
+            }
+            setTimeout(() => (target.textContent = label), 1500);
         }
     });
-    nav.addEventListener("focusout", (event) => {
-        if (!nav.contains(event.relatedTarget as Node | null)) setOpen(false);
+    const clock = new Intl.DateTimeFormat("en-AU", {
+        timeZone: "Australia/Melbourne",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
     });
-    document.addEventListener("pointerdown", (event) => {
-        if (!nav.contains(event.target as Node)) {
-            lastFocused = null;
-            setOpen(false);
-        }
-    });
-    mobile.addEventListener("change", () => {
-        if (mobile.matches && links.contains(lastFocused as Node | null)) toggle.focus();
-        const restoreDesktopFocus = !mobile.matches && lastFocused === toggle;
-        setOpen(false);
-        if (restoreDesktopFocus) links.querySelector<HTMLAnchorElement>("a")?.focus();
-    });
-    theme.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
-    theme.addEventListener("click", () => {
-        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        theme.setAttribute("aria-pressed", String(next === "dark"));
-        save("theme", next);
+    function tick() {
+        document
+            .querySelectorAll("[data-clock]")
+            .forEach((el) => (el.textContent = clock.format(new Date())));
+    }
+    setInterval(tick, 1000);
+    document.addEventListener("astro:page-load", () => {
+        updateNav();
+        tick();
     });
 </script>
-
 <style>
-    :global(html:not(.js)) .theme-toggle {
-        display: none;
+    nav {
+        background: var(--bg-secondary);
+        position: relative;
     }
-
-    .main-nav {
-        background: var(--bg-elevated);
-        border-bottom: var(--border-thick) solid var(--border-heavy);
-    }
-
-    .nav-container {
+    .bar,
+    #routes {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--space-4);
-        padding-top: var(--space-2);
-        padding-bottom: var(--space-2);
+        gap: clamp(10px, 1.9vw, 32px);
     }
-
-    .nav-logo {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        text-decoration: none;
+    .bar {
+        min-height: 72px;
+        gap: 12px;
+    }
+    .bar a,
+    button {
         color: var(--text-primary);
-        transition: color var(--transition-fast);
-    }
-
-    .nav-logo::before,
-    .nav-logo::after {
         text-decoration: none;
-    }
-
-    .nav-logo:hover {
-        color: var(--accent-blue);
-    }
-
-    .logo-icon {
-        color: var(--accent-orange);
-    }
-
-    .logo-text {
-        font-family: var(--font-primary);
-        font-size: var(--text-lg);
-        font-weight: var(--font-bold);
-        letter-spacing: var(--tracking-wider);
+        font: 600 14px var(--font-mono);
         text-transform: uppercase;
     }
-
-    .mobile-menu-toggle {
-        display: none;
-        flex-direction: column;
-        gap: 4px;
+    .bar .brand {
+        font: 700 18px var(--font-primary);
+        margin-right: auto;
+        letter-spacing: 0.04em;
+    }
+    #routes {
+        margin-right: 2vw;
+    }
+    button {
+        cursor: pointer;
         background: none;
         border: none;
-        cursor: pointer;
-        padding: var(--space-1);
-        z-index: calc(var(--z-sticky) + 1);
+        min-width: 42px;
+        min-height: 44px;
     }
-
-    .hamburger {
-        width: 24px;
-        height: 3px;
+    button:hover,
+    .bar a:hover,
+    .bar [aria-current] {
+        color: var(--accent-orange);
+    }
+    .bar [aria-current] {
+        text-decoration: underline;
+        text-underline-offset: 8px;
+        text-decoration-thickness: 2px;
+    }
+    .bar :global(canvas) {
+        width: 44px;
+        height: 44px;
+    }
+    #theme,
+    #menu,
+    form button {
+        font-size: 24px;
+    }
+    #menu {
+        display: none;
+    }
+    dialog {
+        margin: auto;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        width: min(92vw, 540px);
+        max-height: 85dvh;
+        padding: 24px;
+        border: 0;
+        overscroll-behavior: contain;
+    }
+    #atlas {
+        width: min(94vw, 700px);
+    }
+    dialog::backdrop {
+        background: #001b1cd6;
+    }
+    form {
+        float: right;
+    }
+    h2 {
+        font-size: 24px;
+        margin: 8px 0 24px;
+    }
+    dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 18px;
+        margin: 24px 0;
+        font-size: 14px;
+    }
+    dt {
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+    }
+    input {
+        width: calc(100% - 52px);
+        padding: 12px;
+        font: 16px var(--font-mono);
+        background: var(--bg-primary);
+        color: inherit;
+        border: none;
+        margin-bottom: 12px;
+    }
+    #actions > *:not([hidden]) {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        font: 500 15px var(--font-mono);
+        text-transform: none;
+        color: inherit;
+        text-decoration: none;
+        text-align: left;
+    }
+    #actions > *:hover,
+    #actions > *:focus-visible {
         background: var(--text-primary);
-        transition: all var(--transition-base);
+        color: var(--bg-primary);
     }
-
-    .mobile-menu-toggle[aria-expanded="true"] .hamburger:nth-child(1) {
-        transform: rotate(45deg) translate(6px, 6px);
-    }
-
-    .mobile-menu-toggle[aria-expanded="true"] .hamburger:nth-child(2) {
-        opacity: 0;
-    }
-
-    .mobile-menu-toggle[aria-expanded="true"] .hamburger:nth-child(3) {
-        transform: rotate(-45deg) translate(6px, -6px);
-    }
-
-    .nav-links {
-        display: flex;
-        align-items: center;
-        gap: var(--space-1);
-    }
-
-    .nav-link {
-        position: relative;
-        font-family: var(--font-primary);
-        font-size: var(--text-sm);
-        font-weight: var(--font-semibold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
-        color: var(--text-primary);
-        text-decoration: none;
-        padding: var(--space-1) var(--space-2);
-        border-bottom: 2px solid transparent;
-        transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
-    }
-
-    /* Prevent global underline from leaking into nav links or their ::before */
-    .nav-link,
-    .nav-link::before,
-    .nav-link::after {
-        text-decoration: none;
-    }
-
-    .nav-link:hover {
-        color: var(--accent-blue);
-        border-bottom-color: var(--accent-blue);
-    }
-
-    .nav-link--active {
-        color: var(--accent-orange);
-        border-bottom-color: var(--accent-orange);
-    }
-
-    .nav-link--active::before {
-        content: "\25B8";
-        /* Use the existing inset, not text flow: active links must not push
-           their neighbours sideways when the persistent menu updates. */
-        position: absolute;
-        left: 2px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 0.75em;
-    }
-
-    .nav-menu {
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-
-    .submenu-toggle {
-        background: none;
-        border-top: none;
-        border-left: none;
-        border-right: none;
-        cursor: pointer;
-    }
-
-    .submenu-toggle span {
-        display: inline-block;
-        transition: transform var(--transition-fast);
-    }
-
-    .nav-menu--open .submenu-toggle span {
-        transform: rotate(180deg);
-    }
-
-    .submenu {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        list-style: none;
-        min-width: 220px;
-        /* The top border overlaps the nav's bottom border. */
-        margin-top: calc(var(--submenu-gap, var(--space-3)) - var(--border-thick));
-        background: var(--bg-elevated);
-        border: var(--border-thick) solid var(--border-heavy);
-        box-shadow: 4px 4px 0 var(--border-heavy);
-        padding: var(--space-2) 0;
-        z-index: var(--z-dropdown);
-    }
-
-    .submenu::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 100%;
-        /* Keeps the pointer inside the menu while crossing to the panel. */
-        height: var(--submenu-gap, var(--space-3));
-    }
-
-    .nav-menu--open .submenu,
-    :global(html:not(.js)) .nav-menu:hover .submenu,
-    :global(html:not(.js)) .nav-menu:focus-within .submenu {
-        display: block;
-    }
-
-    .nav-sublink {
-        display: block;
-        font-family: var(--font-primary);
-        font-size: var(--text-sm);
-        font-weight: var(--font-semibold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
-        color: var(--text-primary);
-        text-decoration: none;
-        padding: var(--space-1) var(--space-3);
-        border-left: 3px solid transparent;
-    }
-
-    .nav-sublink:hover {
-        color: var(--accent-blue);
-        background: var(--bg-secondary);
-    }
-
-    .nav-sublink[aria-current="page"] {
-        color: var(--accent-orange);
-        border-left-color: var(--accent-orange);
-    }
-
-    .theme-toggle {
-        background: none;
-        border: var(--border-medium) solid var(--border-light);
-        color: var(--text-primary);
-        cursor: pointer;
-        padding: var(--space-1) var(--space-2);
-        display: flex;
-        align-items: center;
-        gap: var(--space-1);
-        transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
-        font-size: var(--text-lg);
-    }
-
-    .theme-toggle:hover {
-        border-color: var(--accent-blue);
-        background: var(--bg-secondary);
-    }
-
-    .theme-icon {
-        transition: opacity var(--transition-fast);
-    }
-
-    .theme-icon--dark {
-        display: none;
-    }
-
-    [data-theme="dark"] .theme-icon--light {
-        display: none;
-    }
-
-    [data-theme="dark"] .theme-icon--dark {
-        display: inline;
-    }
-
-    .nav-cta {
-        font-family: var(--font-primary);
-        font-size: var(--text-sm);
-        font-weight: var(--font-bold);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
-        background: var(--accent-orange);
-        color: var(--text-inverted);
-        padding: var(--space-2) var(--space-3);
-        border: var(--border-medium) solid var(--border-heavy);
-        text-decoration: none;
-        transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .nav-cta::before,
-    .nav-cta::after {
-        text-decoration: none;
-    }
-
-    .nav-cta:hover {
-        background: var(--accent-red);
-        transform: translate(-2px, -2px);
-        box-shadow: 3px 3px 0 var(--border-heavy);
-    }
-
-    /* Mobile styles */
-    @media (max-width: 1199px) {
-        .nav-container {
-            padding: var(--space-2);
-            flex-wrap: wrap;
+    @media (max-width: 1000px) {
+        #menu {
+            display: block;
         }
-
-        .logo-text {
-            font-size: var(--text-base);
+        #routes {
+            display: none;
         }
-
-        :global(.js) .mobile-menu-toggle {
-            display: flex;
-            min-width: 44px;
-            min-height: 44px;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .nav-links {
-            width: 100%;
-            background: var(--bg-elevated);
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-        }
-
-        :global(.js) .nav-links {
+        #routes.open {
+            display: grid;
             position: absolute;
             top: 100%;
+            left: 0;
             right: 0;
-            width: min(360px, 100%);
-            /* Reserve room for the nav and ticker even before the page scrolls. */
-            max-height: calc(100dvh - 150px);
-            border: var(--border-thick) solid var(--border-heavy);
-            visibility: hidden;
-            opacity: 0;
-            transform: translateY(-8px);
-            transition: opacity var(--transition-fast), transform var(--transition-fast), visibility var(--transition-fast);
-        }
-
-        :global(.js) .nav-links--open {
-            visibility: visible;
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .nav-link {
-            padding: var(--space-3) var(--space-4);
-            border-bottom: 1px solid var(--border-light);
-            border-left: 3px solid transparent;
-        }
-
-        .nav-link--active::before {
-            left: var(--space-2);
-        }
-
-        .nav-link:hover,
-        .nav-link--active {
-            border-bottom-color: transparent;
-            border-left-color: var(--accent-orange);
             background: var(--bg-secondary);
+            padding: 12px 5% 24px;
+            gap: 0;
+            max-height: calc(100dvh - 100px);
+            overflow: auto;
         }
-
-        .nav-menu {
-            flex-direction: column;
-            align-items: stretch;
+        #routes a {
+            padding: 15px 0;
         }
-
-        .submenu-toggle {
-            text-align: left;
-            min-height: 44px;
+        .bar {
+            gap: 2px;
+            min-height: 62px;
         }
-
-        .nav-menu--open .submenu-toggle {
-            border-left-color: var(--accent-orange);
+        .bar .brand {
+            font-size: clamp(12px, 3.6vw, 17px);
+            margin-left: 6px;
         }
-
-        .submenu {
-            position: static;
-            flex-basis: 100%;
-            margin: 0;
-            min-width: 0;
-            border: none;
-            border-bottom: 1px solid var(--border-light);
-            box-shadow: none;
-            background: var(--bg-secondary);
-        }
-
-        .submenu::before {
-            display: none;
-        }
-
-        .nav-sublink {
-            padding: var(--space-2) var(--space-6);
-        }
-
-        .theme-toggle {
-            margin: var(--space-2) var(--space-4);
-            justify-content: center;
-            width: calc(100% - var(--space-8));
-        }
-
-        .nav-cta {
-            margin: var(--space-3) var(--space-4);
-            text-align: center;
-        }
-
-    }
-
-    @media (max-width: 480px) {
-        .logo-text {
-            display: none;
-        }
-
-        :global(.js) .nav-links {
-            width: 100%;
+        .bar :global(canvas) {
+            width: 38px;
+            height: 38px;
         }
     }
 </style>

@@ -10,6 +10,17 @@
 @import '@fontsource/ibm-plex-mono/latin-600.css';
 @import '@fontsource/ibm-plex-mono/latin-700.css';
 
+:root { --signal: #ff5923; }
+.chapter { padding-block: clamp(42px, 6vw, 96px); }
+.chapter h1 { font-size: clamp(40px, 9vw, 116px); letter-spacing: 0; line-height: 1; }
+.spread { display: grid; grid-template-columns: 52% 42%; gap: 6%; }
+.spread p { font: 450 clamp(19px, 2vw, 26px)/1.5 var(--font-primary); }
+.action, .textlink { display: inline-block; color:var(--text-primary); background:none; border:0; cursor:pointer; font:600 14px var(--font-mono); text-decoration:none; text-transform:uppercase; }
+.action { background:var(--signal); color:black; padding:16px 20px; }
+.action:hover, .action:focus-visible { background:var(--text-primary); color:var(--bg-primary); }
+.textlink:hover { text-decoration:underline; }
+@media(max-width:720px){.spread {grid-template-columns:100%;gap:42px}}
+
 /* ============================================
    RESET & BASE STYLES
    ============================================ */

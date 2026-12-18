@@ -1,0 +1,208 @@
+---
+const places = [
+    {
+        city: "Adelaide",
+        lon: 138.6007,
+        lat: -34.9285,
+        story: "At Internode I helped people get back online. At Kineo I helped teams untangle problems with online learning.",
+    },
+    {
+        city: "Melbourne",
+        lon: 144.9631,
+        lat: -37.8136,
+        story: "Melbourne is home. At Ferocia I went from setting up laptops to managing corporate engineering and back to hands-on support.",
+    },
+];
+---
+
+<portfolio-atlas>
+    <h2 id="atlas-title">Work atlas</h2>
+    <button type="button" class="zoom" aria-pressed="false">
+        Zoom to Australia +
+    </button>
+    <div class="map">
+        <svg viewBox="-180 -90 360 180" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+        </svg>
+        {places.map(({ city, lon, lat }, i) => (
+            <button type="button" class="pin" data-lon={lon} data-lat={lat} aria-pressed={i === 1}>
+                {city}
+            </button>
+        ))}
+    </div>
+    <div aria-live="polite">
+        {places.map(({ city, lon, lat, story }, i) => (
+            <section hidden={i === 0}>
+                <h3>
+                    {city}{" "}
+                    <small>
+                        {(-lat).toFixed(2)}°S {lon.toFixed(2)}°E
+                    </small>
+                </h3>
+                <p>{story}</p>
+                {i === 0 ? (
+                    <a href="/work/#internode">Internode →</a>
+                ) : (
+                    <a href="/work/#ferocia">Ferocia →</a>
+                )}
+                <a href="/projects/">Projects →</a>
+            </section>
+        ))}
+    </div>
+</portfolio-atlas>
+
+<script>
+    import { borders } from "./labGeography";
+
+    customElements.define(
+        "portfolio-atlas",
+        class extends HTMLElement {
+            connectedCallback() {
+                const svg = this.querySelector("svg")!;
+                const pins = this.querySelectorAll<HTMLButtonElement>(".pin");
+                const sections = this.querySelectorAll("section");
+                const zoom = this.querySelector<HTMLButtonElement>(".zoom")!;
+                function frame(local: boolean) {
+                    const [x, y, width, height] = local ? [103, 16, 62, 31] : [-180, -90, 360, 180];
+                    svg.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
+                    pins.forEach((pin) => {
+                        pin.style.right = `${100 - ((Number(pin.dataset.lon) - x) * 100) / width}%`;
+                        pin.style.top = `${((-Number(pin.dataset.lat) - y) * 100) / height}%`;
+                    });
+                    zoom.ariaPressed = String(local);
+                    zoom.textContent = local ? "Show world −" : "Zoom to Australia +";
+                }
+                frame(false);
+                zoom.onclick = () => frame(zoom.ariaPressed !== "true");
+                pins.forEach((pin, index) => {
+                    pin.onclick = () => {
+                        pins.forEach((button, i) => {
+                            button.ariaPressed = String(i === index);
+                            sections[i].hidden = i !== index;
+                        });
+                    };
+                });
+                borders()
+                    .then((lines) => {
+                        svg.querySelector("path")!.setAttribute(
+                            "d",
+                            lines
+                                .map(
+                                    (line) =>
+                                        "M" +
+                                        line
+                                            .map(([lon, lat]) => `${lon.toFixed(2)},${(-lat).toFixed(2)}`)
+                                            .join(" "),
+                                )
+                                .join(""),
+                        );
+                    })
+                    .catch(() => {
+                        zoom.disabled = true;
+                        zoom.textContent = "Map offline · Select a city";
+                    });
+            }
+        },
+    );
+</script>
+
+<style>
+    portfolio-atlas {
+        display: block;
+        color: var(--text-primary);
+    }
+    h2 {
+        margin: 0;
+        font-size: var(--text-3xl);
+        letter-spacing: var(--tracking-tight);
+    }
+    button,
+    small,
+    a {
+        font: 600 var(--text-xs) var(--font-mono);
+        text-transform: uppercase;
+    }
+    button {
+        border: none;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+        min-height: 36px;
+    }
+    .zoom,
+    a {
+        color: var(--accent-blue);
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+    .map {
+        position: relative;
+        margin-block: var(--space-1) var(--space-3);
+        background:
+            linear-gradient(var(--pattern-grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--pattern-grid) 1px, transparent 1px), var(--bg-primary);
+        background-size: 8.333% 16.667%;
+    }
+    svg {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2;
+        opacity: 0.6;
+    }
+    .pin {
+        position: absolute;
+        background: var(--bg-elevated);
+        padding-inline: var(--space-2);
+        margin-right: var(--space-2);
+        transform: translateY(-100%);
+    }
+    .pin:last-child {
+        transform: none;
+    }
+    .pin::after {
+        content: "";
+        position: absolute;
+        left: calc(100% + var(--space-2));
+        bottom: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        transform: translate(-50%, 50%);
+        background: var(--text-primary);
+        outline: 2px solid var(--bg-primary);
+    }
+    .pin:last-child::after {
+        top: 0;
+        transform: translate(-50%, -50%);
+    }
+    .pin[aria-pressed="true"] {
+        background: var(--text-primary);
+        color: var(--text-inverted);
+        z-index: 1;
+    }
+    .pin[aria-pressed="true"]::after {
+        background: var(--accent-red);
+    }
+    .pin:hover {
+        text-decoration: underline;
+    }
+    h3 {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+        margin-bottom: var(--space-1);
+    }
+    small {
+        letter-spacing: normal;
+    }
+    p {
+        font-size: var(--text-sm);
+        margin-bottom: var(--space-1);
+    }
+    a {
+        display: inline-block;
+        margin-right: var(--space-2);
+        padding-block: var(--space-1);
+    }
+</style>

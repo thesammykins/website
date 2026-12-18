@@ -1,220 +1,64 @@
 ---
-// Footer Component
-import { apps } from "../data/apps";
-const currentYear = new Date().getFullYear();
+import { person } from "../data/career";
 ---
 
-<footer class="site-footer">
-    <div class="container footer-content">
-        <div class="footer-grid">
-            <div class="footer-section">
-                <h2 class="footer-title">SAMANTHA MYERS</h2>
-                <p class="footer-text">
-                    Corporate Engineering / IT Operations<br />Melbourne, Australia
-                </p>
-            </div>
-
-            <div class="footer-section">
-                <h2 class="footer-title">CONNECT</h2>
-                <ul class="footer-links">
-                    <li>
-                        <a
-                            href="https://www.linkedin.com/in/sammyers12/"
-                            target="_blank"
-                            rel="noopener noreferrer">LinkedIn</a
-                        >
-                    </li>
-                    <li>
-                        <a href="mailto:me+website@samanthamyers.au">Email</a>
-                    </li>
-                    <li>
-                        <a
-                            href="https://blog.sammykins.au"
-                            target="_blank"
-                            rel="noopener noreferrer">Blog</a
-                        >
-                    </li>
-                </ul>
-            </div>
-
-            <div class="footer-section">
-                <h2 class="footer-title">NAVIGATE</h2>
-                <ul class="footer-links">
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/about">About</a></li>
-                    <li><a href="/experience">Experience</a></li>
-                    <li><a href="/skills">Skills</a></li>
-                    <li><a href="/projects">Projects</a></li>
-                    <li>
-                        <span class="footer-app">Apps</span>
-                        <ul class="footer-sublinks">
-                            {apps.map((app) => <li><a href={app.href} data-astro-reload>{app.name}</a></li>)}
-                        </ul>
-                    </li>
-                    <li><a href="/contact">Contact</a></li>
-                    <li><a href="/llms.txt">Agent-readable profile</a></li>
-                </ul>
-            </div>
+<footer>
+    <div class="container">
+        {Astro.url.pathname !== "/contact/" && (
+            <a class="contact" href="/contact/">
+                Get in touch ↗
+            </a>
+        )}
+        <div>
+            <a href={`mailto:${person.email}`}>Email</a>
+            <a href={person.linkedin}>LinkedIn</a>
+            <a href="https://github.com/thesammykins">GitHub</a>
+            <a href="/pastimery/" data-astro-reload>
+                Pastimery
+            </a>
+            <a href="/resume/" data-astro-reload>
+                Résumé
+            </a>
+            <a href="/llms.txt" data-astro-reload>
+                Agent profile
+            </a>
+            <button data-panel="system">System information ↗</button>
         </div>
-
-        <div class="footer-bottom">
-            <p class="footer-copyright">
-                © {currentYear} SAMANTHA MYERS. SYSTEMS OPERATIONAL.
-            </p>
-            <p class="footer-meta">
-                BUILT WITH ASTRO / DEPLOYED ON GITHUB PAGES
-            </p>
-        </div>
+        © {new Date().getFullYear()} Samantha Myers
     </div>
 </footer>
-
 <style>
-    .site-footer {
-        background: var(--bg-elevated);
-        border-top: var(--border-heavy-width) solid var(--border-heavy);
-        margin-top: 0;
+    footer {
         position: relative;
-        z-index: 10;
-    }
-
-    .footer-content {
-        padding: var(--space-8) 0 var(--space-4);
-    }
-
-    .footer-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: var(--space-6);
-        margin-bottom: var(--space-6);
-        padding-bottom: var(--space-6);
-        border-bottom: var(--border-thin) solid var(--border-light);
-    }
-
-    .footer-section {
-        /* Section styles */
-    }
-
-    .footer-title {
-        font-family: var(--font-primary);
-        font-size: var(--text-sm);
-        font-weight: var(--font-bold);
+        z-index: 2;
+        padding: 52px 0;
+        background: var(--bg-secondary);
+        font-size: 13px;
         text-transform: uppercase;
-        letter-spacing: var(--tracking-wider);
-        color: var(--text-primary);
-        margin-bottom: var(--space-2);
     }
-
-    .footer-text {
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        line-height: var(--leading-relaxed);
-        color: var(--text-secondary);
-        margin: 0;
+    .container > div {
+        display: flex;
+        gap: 14px 26px;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
     }
-
-    .footer-links {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
-    .footer-links li {
-        margin-bottom: var(--space-1);
-    }
-
-    .footer-links a {
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        color: var(--text-secondary);
-        text-decoration: none;
-        transition: color var(--transition-fast);
+    .contact {
         display: inline-block;
-        position: relative;
+        font: 700 clamp(30px, 6vw, 96px) var(--font-primary);
+        margin-bottom: 32px;
     }
-
-    .footer-links a::before {
-        content: "▸ ";
-        color: var(--accent-orange);
-        opacity: 0;
-        transition: opacity var(--transition-fast);
-        margin-right: -12px;
-    }
-
-    .footer-links a:hover {
-        color: var(--accent-blue);
-    }
-
-    .footer-links a:hover::before {
-        opacity: 1;
-        margin-right: 4px;
-    }
-
-    .footer-sublinks {
-        list-style: none;
-        margin: var(--space-1) 0 0;
-        padding-left: var(--space-3);
-        border-left: var(--border-medium) solid var(--border-light);
-    }
-
-    /* Same inset the links get from their hidden ▸ marker. */
-    .footer-app::before {
-        content: "▸ ";
-        visibility: hidden;
-        margin-right: -12px;
-    }
-
-    .footer-app {
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        color: var(--text-secondary);
-    }
-
-    .footer-bottom {
-        text-align: center;
-    }
-
-    .footer-copyright,
-    .footer-meta {
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-wider);
-        margin: var(--space-1) 0;
-    }
-
-    .footer-copyright {
+    a,
+    button {
+        background: none;
+        border: none;
         color: var(--text-primary);
-        font-weight: var(--font-bold);
+        font: 600 14px var(--font-mono);
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
     }
-
-    .footer-meta {
-        color: var(--text-tertiary);
-    }
-
-    @media (max-width: 1024px) {
-        .footer-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .footer-section:last-child {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .footer-content {
-            padding: var(--space-6) var(--space-2) var(--space-3);
-        }
-
-        .footer-grid {
-            grid-template-columns: 1fr;
-            gap: var(--space-4);
-            margin-bottom: var(--space-4);
-            padding-bottom: var(--space-4);
-        }
-
-        .footer-section:last-child {
-            grid-column: auto;
-        }
+    a:hover,
+    button:hover {
+        color: var(--accent-orange);
     }
 </style>

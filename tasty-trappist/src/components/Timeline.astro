@@ -1,0 +1,133 @@
+---
+import { employers } from "../data/career";
+
+interface Props {
+    compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const entries = compact ? employers.slice(0, 3) : employers;
+---
+
+<div class:list={["career", { compact }]}>
+    {entries.map(({ id, company, location, roles, url }) => (
+        <details id={id}>
+            <summary>
+                <span class="date">
+                    {roles[roles.length - 1].period.split(" – ")[0]} – {roles[0].period.split(" – ")[1]}
+                </span>
+                <strong>{company}</strong>
+                <span class="titles">{[...new Set(roles.map((role) => role.title))].join(" / ")}</span>
+                <span aria-hidden="true" class="toggle"></span>
+            </summary>
+            <div class="roles">
+                {roles.map((role) => (
+                    <div>
+                        {roles.length > 1 && (
+                            <>
+                                <span class="date">{role.period}</span>
+                                <h3>{role.title}</h3>
+                            </>
+                        )}
+                        <p>{role.summary}</p>
+                    </div>
+                ))}
+                <span class="date">
+                    {location} · <a href={url}>{company} ↗</a>
+                </span>
+            </div>
+        </details>
+    ))}
+</div>
+
+<script>
+    function showEmployer() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target instanceof HTMLDetailsElement && target.closest(".career")) target.open = true;
+    }
+    window.addEventListener("hashchange", showEmployer);
+    document.addEventListener("astro:page-load", showEmployer);
+    showEmployer();
+</script>
+
+<style>
+    .career {
+        container-type: inline-size;
+        font-family: var(--font-primary);
+    }
+    details {
+        scroll-margin-top: var(--space-16);
+    }
+    summary {
+        display: grid;
+        grid-template-columns: 13rem 1fr 1fr 2rem;
+        gap: var(--space-3);
+        align-items: center;
+        cursor: pointer;
+        padding-block: var(--space-4);
+        list-style: none;
+    }
+    summary::-webkit-details-marker {
+        display: none;
+    }
+    summary:focus-visible {
+        outline: var(--border-medium) solid var(--accent-blue);
+    }
+    .compact summary {
+        padding-block: var(--space-3);
+    }
+    strong {
+        text-transform: uppercase;
+        font-size: clamp(1.5rem, 3.6cqi, 2.8rem);
+        line-height: var(--leading-tight);
+        overflow-wrap: anywhere;
+    }
+    .date,
+    .titles {
+        font-family: var(--font-mono);
+        text-transform: uppercase;
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
+    }
+    .toggle {
+        text-align: right;
+        font: var(--text-3xl)/1 var(--font-mono);
+    }
+    .toggle::before {
+        content: "+";
+    }
+    details[open] .toggle::before {
+        content: "−";
+    }
+    .toggle,
+    summary:hover strong,
+    details:target strong {
+        color: var(--accent-blue);
+    }
+    .roles {
+        margin-left: calc(13rem + var(--space-3));
+        padding-bottom: var(--space-4);
+        max-width: 42rem;
+    }
+    h3 {
+        font-size: var(--text-xl);
+        margin-block: var(--space-1);
+    }
+    p {
+        font-size: var(--text-lg);
+        margin: 0 0 var(--space-3);
+    }
+    @container (max-width: 54rem) {
+        summary {
+            grid-template-columns: 1fr auto;
+            gap: var(--space-1) var(--space-2);
+            padding-block: var(--space-3);
+        }
+        .toggle {
+            grid-column: 2;
+            grid-row: 1 / 4;
+        }
+        .roles {
+            margin: 0;
+        }
+    }
+</style>
