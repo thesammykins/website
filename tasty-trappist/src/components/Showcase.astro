@@ -24,7 +24,7 @@ const selected = projectDefs.slice(0, 3);
         "project-showcase",
         class extends HTMLElement {
             connectedCallback() {
-                const buttons = this.querySelectorAll('[role="group"] > button');
+                const buttons = this.querySelectorAll(':scope > [role="group"] > button');
                 const panels = this.querySelectorAll<HTMLElement>("[data-project]");
                 buttons.forEach((button, index) => {
                     button.addEventListener("click", () => {

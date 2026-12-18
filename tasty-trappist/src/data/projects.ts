@@ -1,14 +1,73 @@
 export const projectDefs = [
     {
+        slug: "rosterease",
+        name: "RosterEase",
+        medium: "iPhone & iPad / Scheduling",
+        url: "https://rosterease.app/",
+        action: "Visit RosterEase ↗",
+        description:
+            "Photograph a roster, check the shifts and see when to leave. For days on the road, switch to client visits and see who’s next.",
+        why: "A roster says you start at seven. The question at breakfast is whether you need to leave now. For someone visiting clients, that question comes up all day.",
+        how: "Smart Import reads a photo, PDF or pasted text. You check the dates and overnight shifts before saving. In Visits, you can allow travel time between stops and keep checklists and notes with each client.",
+        lesson: "Swapping one shift shouldn’t rewrite the next six weeks. RosterEase treats a change to one day separately from a change to the rotation.",
+        screens: [
+            {
+                label: "Shifts",
+                images: [
+                    { file: "iphone-calendar-month", alt: "October calendar with repeating shifts" },
+                    { file: "iphone-shift-today", alt: "Leave at 6:35 am for a 7 am start" },
+                ],
+            },
+            {
+                label: "Visits",
+                images: [
+                    { file: "iphone-field-next", alt: "Today’s first client visit at 9:15 am" },
+                    {
+                        file: "iphone-field-note-fields",
+                        alt: "A visit note with a partly completed checklist",
+                    },
+                ],
+            },
+        ],
+    },
+    {
         slug: "pastimery",
         name: "Pastimery",
         medium: "iPad / Puzzles",
         url: "/pastimery/",
+        action: "Visit Pastimery →",
         description:
             "I made six quiet puzzle games for my nana. Big controls, no ads, and no need to remember another password.",
         why: "I wanted Nana to be able to pick up her iPad and get straight to a puzzle. If she put it down halfway through, the pieces should still be there when she came back.",
         how: "Progress lives on the iPad. Jigsaws, sliding puzzles, word searches, Match, Patience and Memory Pairs all work offline. There’s a free collection to keep, with more puzzles through Puzzle Pass.",
         lesson: "The difficult bit should be remembering where the matching picture is, not working out where to tap.",
+    },
+    {
+        slug: "shelfskip",
+        name: "Shelfskip",
+        medium: "Android / TV / XR",
+        url: "https://github.com/thesammykins/shelfskip",
+        description:
+            "A Plex player for the TV, the phone in your pocket and a cinema you can step into on Quest.",
+        why: "You’ve got half an hour before you leave. Which of the things you started watching can you actually finish?",
+        how: "Continue Watching filters by time remaining. An episode with 18 minutes left makes the cut at 30 minutes. A film with 31 minutes left disappears until you lift the limit.",
+        lesson: "The library stays the same, but the controls change. A remote moves focus on TV. Opening a foldable makes room for the rest of the list beside the selected title. The experimental Quest app puts the screen in a virtual room.",
+        screens: [
+            {
+                label: "TV",
+                images: [{ file: "tv", alt: "Shelfskip on Google TV with Inside Orion selected" }],
+            },
+            {
+                label: "Foldable",
+                images: [{ file: "fold", alt: "Shelfskip’s expanded library on a foldable phone" }],
+            },
+            {
+                label: "Quest",
+                images: [
+                    { file: "quest-cinema", alt: "A virtual cinema with an image of a nebula on the screen" },
+                ],
+            },
+        ],
     },
     {
         slug: "tidy-tabs",

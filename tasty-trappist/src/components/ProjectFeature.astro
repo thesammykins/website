@@ -24,15 +24,88 @@ const href = `/projects/${project.slug}/`;
                 </a>
             )}
             <a href={project.url} data-astro-reload>
-                {project.slug === "pastimery" ? "Visit Pastimery →" : "GitHub ↗"}
+                {"action" in project ? project.action : "GitHub ↗"}
             </a>
         </div>
     </div>
     <div>
-        <ProjectDemo slug={project.slug} client:load />
+        {"screens" in project ? (
+            <product-tour>
+                <div role="group" aria-label={`${project.name} views`}>
+                    {project.screens.map(({ label }, i) => (
+                        <button type="button" aria-pressed={i === 0}>
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                {project.screens.map(({ images }, i) => (
+                    <div class="screens" hidden={i !== 0}>
+                        {images.map(({ file, alt }) => (
+                            <img src={`/showcase/${file}.webp`} alt={alt} loading="lazy" />
+                        ))}
+                    </div>
+                ))}
+            </product-tour>
+        ) : (
+            <ProjectDemo slug={project.slug} client:load />
+        )}
     </div>
 </article>
+<script>
+    customElements.define(
+        "product-tour",
+        class extends HTMLElement {
+            connectedCallback() {
+                const buttons = this.querySelectorAll("button");
+                const views = this.querySelectorAll<HTMLElement>(".screens");
+                buttons.forEach((button, index) => {
+                    button.onclick = () =>
+                        buttons.forEach((item, i) => {
+                            item.setAttribute("aria-pressed", String(i === index));
+                            views[i].hidden = i !== index;
+                        });
+                });
+            }
+        },
+    );
+</script>
 <style>
+    product-tour {
+        display: block;
+        container-type: inline-size;
+    }
+    [role="group"],
+    .screens:not([hidden]) {
+        display: flex;
+        justify-content: center;
+        gap: var(--space-2);
+    }
+    .screens {
+        height: min(80cqw, 460px);
+        margin-top: var(--space-2);
+    }
+    .screens img {
+        object-fit: contain;
+        min-width: 0;
+        height: 100%;
+    }
+    button {
+        color: inherit;
+        border: none;
+        background: none;
+        padding: 0 8px;
+        min-height: 44px;
+        cursor: pointer;
+        text-transform: uppercase;
+        font: 600 14px var(--font-mono);
+    }
+    button[aria-pressed="true"] {
+        text-decoration: underline var(--accent-orange) 3px;
+        text-underline-offset: 6px;
+    }
+    button:hover {
+        color: var(--accent-orange);
+    }
     article {
         display: grid;
         grid-template-columns: 43% 51%;
