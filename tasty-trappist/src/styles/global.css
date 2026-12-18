@@ -72,8 +72,11 @@ body {
   position: relative;
 }
 
-/* Keep the tactical grid in the content snapshot, not underneath it where
-   it disappears during a wipe and abruptly returns when capture ends. */
+/* Confine both grids and the grain behind the page, including during wipes. */
+.page-content {
+  isolation: isolate;
+}
+
 .page-content::before {
   content: '';
   position: fixed;
@@ -112,12 +115,12 @@ body {
       transparent calc(var(--grid-size) * 5)
     );
   pointer-events: none;
-  z-index: 1;
+  z-index: -1;
   opacity: 1;
 }
 
 /* Noise/Grain Texture - CRT monitor effect using repeating pattern */
-body::after {
+.page-content::after {
   content: '';
   position: fixed;
   /* The grain moves only 2px: a 4px bleed avoids a four-viewport layer. */
@@ -127,7 +130,7 @@ body::after {
     repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
   background-size: 4px 4px;
   pointer-events: none;
-  z-index: 9999;
+  z-index: -1;
   opacity: 0.4;
   animation: noise 4s infinite;
 }

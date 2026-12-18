@@ -52,36 +52,19 @@ const fullTitle = `${title} | Samantha Myers`;
             autoplay.subscribe((playing) => {
                 document.documentElement.dataset.autoplay = playing ? "playing" : "paused";
             });
-            let activeTransition: TransitionBeforeSwapEvent["viewTransition"] | undefined;
-            let contentReady: Promise<void> = Promise.resolve();
+            let wipeFinished = Promise.resolve();
             document.addEventListener("astro:before-preparation", (event) => {
                 const preparation = event as TransitionBeforePreparationEvent;
-                const previous = activeTransition;
-                if (!previous) return;
                 const loader = preparation.loader;
-                // Fetch immediately, but let the existing edge reach its end
-                // instead of Astro cancelling it and exposing a whole page at once.
-                const handoff = Promise.allSettled([previous.ready, contentReady]).then(async () => {
-                    if (activeTransition !== previous) return;
-                    const wipe = document.getAnimations().find(animation =>
-                        animation instanceof CSSAnimation && animation.animationName === "pixel-reveal",
-                    );
-                    if (wipe?.effect && typeof wipe.currentTime === "number") {
-                        const remaining = Number(wipe.effect.getComputedTiming().endTime) - wipe.currentTime;
-                        if (remaining > 160) wipe.playbackRate = remaining / 160;
-                    }
-                    await previous.finished;
-                });
+                // Fetch immediately. Astro discards the outgoing snapshot as soon
+                // as the loader resolves, so wait for the edge at its normal speed.
                 preparation.loader = async () => {
-                    await Promise.all([loader(), handoff]);
+                    await Promise.all([loader(), wipeFinished]);
                 };
             });
             document.addEventListener("astro:before-swap", (event) => {
                 const transition = event as TransitionBeforeSwapEvent;
-                activeTransition = transition.viewTransition;
-                void transition.viewTransition.finished.finally(() => {
-                    if (activeTransition === transition.viewTransition) activeTransition = undefined;
-                });
+                wipeFinished = transition.viewTransition.finished.catch(() => {});
                 const nextRoot = transition.newDocument.documentElement;
                 const currentRoot = document.documentElement;
                 nextRoot.classList.add("js");
@@ -106,10 +89,8 @@ const fullTitle = `${title} | Samantha Myers`;
                 // Astro prepares HTML/CSS before swapping, but islands and images
                 // can still be loading. Hold the old snapshot until the first view
                 // is ready, without waiting for lazy content below the fold.
-                contentReady = transition.viewTransition.updateCallbackDone.then(async () => {
-                    // A new request aborts Astro's fetch signal, not the view
-                    // already on screen: that view still needs a clean handoff.
-                    const signal = AbortSignal.timeout(8000);
+                void transition.viewTransition.updateCallbackDone.then(async () => {
+                    const signal = AbortSignal.any([transition.signal, AbortSignal.timeout(8000)]);
                     const content = document.querySelector(".page-content");
                     const assets: Promise<unknown>[] = [];
                     for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-pixelated-state="loading"]')) {
@@ -219,7 +200,6 @@ const fullTitle = `${title} | Samantha Myers`;
             <Navigation />
         </header>
 
-        <!-- Snapshot only this region so the header stays live during navigation. -->
         <div class="page-content">
             <GridPattern opacity={0.15} gridSize={40} animate={false} transition:persist="grid" />
             <div aria-hidden="true"><slot name="page-background" /></div>
@@ -235,18 +215,19 @@ const fullTitle = `${title} | Samantha Myers`;
     :global(html) {
         /* Globe, nav spacing, ticker and a gap above focused content. */
         scroll-padding-top: 112px;
-        view-transition-name: none;
+        /* Capture the viewport, never a document-height surface cropped to fit. */
+        view-transition-name: content;
     }
 
     .site-header {
         position: sticky;
         top: 0;
         z-index: var(--z-sticky);
+        view-transition-name: masthead;
     }
 
     .page-content {
         background: var(--bg-primary);
-        view-transition-name: content;
     }
 
     :global(body) {

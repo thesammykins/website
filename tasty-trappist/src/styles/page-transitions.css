@@ -8,23 +8,18 @@
   animation: none;
 }
 
-::view-transition-group(content) {
-  max-height: 100dvh;
-  overflow: clip;
+::view-transition-group(masthead) {
+  z-index: 1;
 }
 
-::view-transition-image-pair(content) {
-  isolation: auto;
-  height: 100%;
+::view-transition-old(masthead) {
+  display: none;
 }
 
 ::view-transition-old(*),
 ::view-transition-new(*) {
   animation: none;
   mix-blend-mode: normal;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
 }
 
 ::view-transition-new(content) {
