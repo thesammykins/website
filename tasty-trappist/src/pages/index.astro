@@ -14,16 +14,11 @@ const latest = notes.find((note) => note.author === "Samantha");
 <MainLayout title="Home">
     <div class="container">
         <section class="hero">
-            <div class="intro">
-                <strong class="eyebrow">Does support good®</strong>
-                <h1>
-                    Samantha
-                    <br />
-                    Myers<span>.</span>
-                </h1>
-            </div>
-            <div class="art">
-                <div class="sun"></div>
+            <h1>
+                Samantha
+                <span>Myers<span>.</span></span>
+            </h1>
+            <pixel-portrait class="art">
                 <PixelatedCanvas
                     src="/hero-home.webp"
                     alt="Samantha Myers"
@@ -42,10 +37,9 @@ const latest = notes.find((note) => note.author === "Samantha");
                     autoRestore={true}
                     client:idle={{ timeout: 500 }}
                 />
-                <noscript>
-                    <img src="/hero-home.webp" alt="Samantha Myers" width="500" height="500" />
-                </noscript>
-            </div>
+                <img src="/hero-home.webp" alt="" width="500" height="500" />
+            </pixel-portrait>
+            <strong class="eyebrow">Does support good®</strong>
             <div class="copy">
                 <p>
                     {employment.availableForDeployment
@@ -122,68 +116,85 @@ const latest = notes.find((note) => note.author === "Samantha");
         </section>
     </div>
 </MainLayout>
+<script>
+    customElements.define("pixel-portrait", class extends HTMLElement {
+        connectedCallback() {
+            this.onpointermove = this.onpointerdown = (event) => {
+                const rect = this.getBoundingClientRect();
+                this.style.setProperty("--spot", `${event.clientX - rect.left}px ${event.clientY - rect.top}px`);
+            };
+            this.onpointerleave = () => this.style.removeProperty("--spot");
+        }
+    });
+</script>
 <style>
     .hero {
-        display: grid;
-        grid-template-columns: 56% 44%;
-        align-items: center;
-        padding-top: clamp(40px, 5vw, 90px);
+        position: relative;
+        container-type: inline-size;
+        padding-top: 3%;
+        overflow: clip;
         isolation: isolate;
     }
-    .intro,
-    .copy {
-        grid-column: 1;
-        z-index: 1;
-    }
-    .intro {
-        align-self: end;
-    }
     .eyebrow {
+        position: absolute;
+        bottom: 4cqw;
+        right: 2%;
+        background: var(--text-primary);
+        padding: 6px 10px;
         font: 700 14px var(--font-mono);
         letter-spacing: 0.09em;
-        color: var(--accent-green);
+        color: var(--bg-primary);
         text-transform: uppercase;
     }
-    .eyebrow::before {
-        content: "✳ ";
-        font-size: 20px;
-    }
     h1 {
-        font-size: min(9.45vw, 128px);
+        position: relative;
+        pointer-events: none;
+        font-size: 15.3cqw;
         letter-spacing: 0;
         line-height: 0.91;
-        margin: 22px 0 26px;
+        margin: 0 0 2cqw;
+        -webkit-text-stroke: 0.026em var(--bg-primary);
+        paint-order: stroke fill;
     }
-    h1 span {
+    h1 > span {
+        display: block;
+        font-size: 19.5cqw;
+    }
+    h1 span span {
         color: var(--signal);
     }
     .art {
-        position: relative;
-        grid-column: 2;
-        grid-row: 1/3;
-        align-self: end;
-        aspect-ratio: 1;
-        isolation: isolate;
-        width: 106%;
-        margin-left: -6%;
-    }
-    .sun {
         position: absolute;
-        inset: 6%;
-        background: var(--signal);
-        border-radius: 50%;
         z-index: -1;
+        top: 4cqw;
+        right: -5%;
+        width: 65%;
+        aspect-ratio: 1;
+        cursor: crosshair;
+        mask-image: linear-gradient(95deg, transparent 4%, black 48%), linear-gradient(black 56%, transparent 87%);
+        mask-composite: intersect;
     }
-    .sun:before {
+    .art::after {
         content: "";
         position: absolute;
-        inset: -6%;
-        background: repeating-conic-gradient(var(--text-primary) 0deg 0.18deg, transparent 0.18deg 3deg);
-        mask: radial-gradient(closest-side, transparent 96%, black 96% 99%, transparent 99%);
+        pointer-events: none;
+        width: 2%;
+        height: 2%;
+        top: 0;
+        left: 0;
+        color: var(--accent-green);
+        opacity: 0.52;
+        font-size: 1.3cqw;
+        box-shadow: 14em 2em, 18em 6em, 17em 7em, 11em 12em var(--signal), 41em 1em,
+            43em 4em, 42em 4em, 40em 9em, 45em 12em var(--signal), 42em 14em, 43em 15em,
+            44em 18em, 39em 22em, 42em 25em, 40em 26em var(--signal), 43em 30em,
+            15em 21em, 18em 24em, 17em 24em, 14em 26em var(--signal), 12em 30em,
+            16em 28em, 10em 33em, 13em 34em, 12em 35em, 18em 36em var(--signal);
     }
     .art :global(canvas) {
         width: 100%;
         aspect-ratio: 1;
+        opacity: 0.88;
     }
     .art img {
         position: absolute;
@@ -192,8 +203,11 @@ const latest = notes.find((note) => note.author === "Samantha");
         height: auto;
         pointer-events: none;
     }
+    .art:has(:global(canvas[data-pixelated-state="ready"])) img {
+        mask-image: radial-gradient(circle at var(--spot, -100% -100%), black 12%, transparent 27%);
+    }
     .copy {
-        align-self: start;
+        width: 51%;
         padding-bottom: clamp(32px, 4vw, 68px);
     }
     p {
@@ -287,32 +301,23 @@ const latest = notes.find((note) => note.author === "Samantha");
         }
     }
     @media (max-width: 720px) {
-        .hero {
-            grid-template-columns: 56% 44%;
-            padding-top: 28px;
-        }
         .art {
-            grid-row: 1;
-            width: 104%;
-            margin-left: -4%;
-        }
-        .intro {
-            align-self: center;
+            width: 70%;
+            right: -10%;
+            top: 6cqw;
         }
         .copy {
-            grid-column: 1/-1;
+            width: 100%;
             padding: 24px 0 28px;
         }
         .eyebrow {
+            bottom: auto;
+            top: 54cqw;
             font-size: clamp(10px, 2.6vw, 13px);
             letter-spacing: 0.02em;
         }
-        .eyebrow:before {
-            font-size: 13px;
-        }
         h1 {
-            font-size: 9.4vw;
-            margin: 16px 0 0;
+            margin-bottom: 28cqw;
         }
         .actions {
             margin-top: 22px;
