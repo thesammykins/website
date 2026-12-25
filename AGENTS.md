@@ -7,6 +7,11 @@
 - Choose projects for the work they show. A public repository is optional. Check the project index, detail page and any shared Home and Labs demos when changing one.
 - Keep the mint grid behind content, the Sunset portrait pixels, the persistent header and the viewport-sized pixel wipe. Use the existing design tokens, self-hosted fonts and shared components. Verify light and dark themes, keyboard access and reduced motion.
 
+## Proving work
+
+- After a fix, when anything in the finished result still looks like what Sammy reported, find what causes it before you explain it: hide or remove one part at a time until it goes away. A look alone doesn't show that it's a seam, a rendering quirk or part of the picture. If it has a second cause, fix that too.
+- Before you report a visual fix, crop every kind of interactive component out of the finished pages and look at each crop at full size. A whole-page screenshot hides small faults.
+
 ## Before release
 
 - A push to `main` deploys the site. Confirm release approval, check the latest base and exercise the built pages. Never commit `docs/` or `.amp/preview/`.
