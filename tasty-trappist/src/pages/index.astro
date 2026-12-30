@@ -85,7 +85,7 @@ const latest = notes.find((note) => note.author === "Samantha");
                 {latest && (
                     <a href={latest.url}>
                         <small>Writing</small>
-                        {latest.title} ↗
+                        {latest.title}&nbsp;↗
                     </a>
                 )}
             </div>
@@ -151,6 +151,7 @@ const latest = notes.find((note) => note.author === "Samantha");
         position: relative;
         pointer-events: none;
         font-size: 15.3cqw;
+        font-stretch: 90%;
         letter-spacing: 0;
         line-height: 0.91;
         margin: 0 0 2cqw;

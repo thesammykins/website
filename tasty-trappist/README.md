@@ -23,3 +23,9 @@ Paths below start in `tasty-trappist/src/`.
 `layouts/MainLayout.astro` keeps the header mounted while Astro swaps page content. `styles/page-transitions.css` wipes the viewport at a constant speed. A second request can fetch immediately but waits for the current wipe to finish. Reduced motion swaps without a moving edge.
 
 `styles/global.css` and `components/GridPattern.svelte` draw the grid and grain behind the page. If a line moves with a phone, compare the display with the grid hidden before changing the page stacking order. The model only needs its internal supports when viewed edge-on.
+
+## Fonts and link previews
+
+The portfolio and printable résumé use the same self-hosted variable Keelturn Mono in `public/fonts/`. It is a web subset of the [upstream WOFF2](https://github.com/thesammykins/Keelturn-Mono/blob/7185bef47e4da1e72e7ae7a6aaa2713b2a7970ca/fonts/KeelturnMono-VF.woff2), with Latin text, punctuation and common symbols (`U+0000-024F,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+25A0-25FF`). The subset omits the terminal icon glyphs and retains the weight, width and slant axes. Its OFL licence is in `public/font-licenses/keelturn-mono.txt`.
+
+`components/ShareMetadata.astro` keeps each portfolio page’s own title, description and canonical URL, and points Open Graph and X previews at `public/portfolio-banner.jpg`. The JPEG is 1200 × 630 and pairs Keelturn Mono with the homepage’s Sunset portrait. Pastimery keeps its separate fonts and metadata.

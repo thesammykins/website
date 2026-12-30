@@ -1,14 +1,23 @@
 /* Design Tokens - Military/Defense Tech Brutalist Aesthetic */
 /* Updated: October 2025 */
 
+@font-face {
+  font-family: 'Keelturn Mono';
+  src: url('/fonts/keelturn-mono.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 60% 100%;
+  font-style: oblique 0deg 16deg;
+  font-display: swap;
+}
+
 :root {
   /* ============================================
      TYPOGRAPHY
      ============================================ */
 
   /* Font Families */
-  --font-primary: 'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+  --font-primary: var(--font-mono);
+  --font-mono: 'Keelturn Mono', 'Courier New', Courier, monospace;
   --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Font Sizes - Desktop */

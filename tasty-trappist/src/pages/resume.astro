@@ -1,8 +1,8 @@
 ---
 import "../styles/design-tokens.css";
-import "@fontsource-variable/space-grotesk";
-import "@fontsource/ibm-plex-mono/latin-400.css";
+import ShareMetadata from "../components/ShareMetadata.astro";
 import { certification, education, employers, person } from "../data/career";
+const title = `${person.name} | Résumé`;
 ---
 
 <!doctype html>
@@ -10,7 +10,8 @@ import { certification, education, employers, person } from "../data/career";
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{person.name} | Résumé</title>
+        <title>{title}</title>
+        <ShareMetadata title={title} description="Samantha Myers’s printable résumé with her experience in IT support and corporate engineering." />
         <link rel="alternate" type="application/json" href="/profile.json" />
     </head>
     <body>
@@ -194,6 +195,7 @@ import { certification, education, employers, person } from "../data/career";
             padding: 0;
             max-width: none;
             font-size: 10pt;
+            font-stretch: 90%;
             line-height: 1.3;
         }
         nav {
