@@ -19,6 +19,7 @@ const latest = notes.find((note) => note.author === "Samantha");
                 <span>Myers<span>.</span></span>
             </h1>
             <pixel-portrait class="art">
+                <img class="portrait-poster" src="/hero-home-pixels.webp" alt="" width="500" height="500" />
                 <PixelatedCanvas
                     src="/hero-home.webp"
                     alt="Samantha Myers"
@@ -38,7 +39,7 @@ const latest = notes.find((note) => note.author === "Samantha");
                     autoRestore={true}
                     client:idle={{ timeout: 500 }}
                 />
-                <img src="/hero-home.webp" alt="" width="500" height="500" />
+                <img class="portrait-reveal" src="/hero-home.webp" alt="" width="500" height="500" crossorigin="anonymous" />
             </pixel-portrait>
             <strong class="eyebrow">Does support good®</strong>
             <div class="copy">
@@ -163,7 +164,15 @@ const latest = notes.find((note) => note.author === "Samantha");
         font-size: 19.5cqw;
     }
     h1 span span {
-        color: var(--signal);
+        display: inline-block;
+        width: 0.19em;
+        height: 0.19em;
+        margin-inline-start: 0.035em;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--signal);
+        color: transparent;
+        -webkit-text-stroke: 0;
     }
     .art {
         position: absolute;
@@ -193,7 +202,8 @@ const latest = notes.find((note) => note.author === "Samantha");
             15em 21em, 18em 24em, 17em 24em, 14em 26em var(--signal), 12em 30em,
             16em 28em, 10em 33em, 13em 34em, 12em 35em, 18em 36em var(--signal);
     }
-    .art :global(canvas) {
+    .art :global(canvas),
+    .portrait-poster {
         width: 100%;
         aspect-ratio: 1;
         opacity: 0.88;
@@ -205,7 +215,15 @@ const latest = notes.find((note) => note.author === "Samantha");
         height: auto;
         pointer-events: none;
     }
-    .art:has(:global(canvas[data-pixelated-state="ready"])) img {
+    .portrait-poster {
+        image-rendering: pixelated;
+    }
+    .portrait-reveal,
+    .art:has(:global(canvas[data-pixelated-state="ready"])) .portrait-poster {
+        visibility: hidden;
+    }
+    .art:has(:global(canvas[data-pixelated-state="ready"])) .portrait-reveal {
+        visibility: visible;
         mask-image: radial-gradient(circle at var(--spot, -100% -100%), black 12%, transparent 27%);
     }
     .copy {
@@ -218,6 +236,9 @@ const latest = notes.find((note) => note.author === "Samantha");
         margin-bottom: 12px;
         color: var(--text-primary);
         text-wrap: balance;
+    }
+    :global([data-theme="dark"]) .copy p {
+        font-weight: 530;
     }
     .actions,
     .readout {
